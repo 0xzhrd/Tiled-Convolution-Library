@@ -8,7 +8,6 @@
 #include "filter_bank.cuh"
 #include "config.hpp"
 #include "cudacheck.hpp"
-#include "reference.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -47,7 +46,6 @@ namespace tiled_convolution
 
         const int tx = static_cast<int>(threadIdx.x);
         const int ty = static_cast<int>(threadIdx.y);
-
         const int t_id = ty * TX + tx;
         const int x0 = static_cast<int>(blockIdx.x) * TX - R;
         const int y0 = static_cast<int>(blockIdx.y) * TY - R;
@@ -56,8 +54,11 @@ namespace tiled_convolution
         {
             const int ly = i / G::in_w;
             const int lx = i - ly * G::in_w;
+            const int gx = x0 + lx;
+            const int gy = y0 + ly;
 
-            tile[ly * G::stride + lx] = static_cast<float>(Border::load(src, x0 + lx, y0 + ly));
+            const bool reachable = gx <= src.width - 1 + R && gy <= src.height - 1 + R;
+            tile[ly * G::stride + lx] = reachable ? static_cast<float>(Border::load(src, gx, gy)) : 0.0f;
         }
         __syncthreads();
 
@@ -65,13 +66,13 @@ namespace tiled_convolution
         const int oy = static_cast<int>(blockIdx.y) * TY + ty;
 
         if(ox >= dst.width || oy >= dst.height)     return;
-
         float acc = 0.0f; 
-        #pragma unroll 1
+
+#pragma unroll 1
         for(int dy = 0; dy < G::filter_w; ++dy)
         {
             const float *tile_row = tile + (ty + dy) * G::stride + tx;
-            #pragma unroll
+#pragma unroll
             for(int dx = 0; dx < G::filter_w; ++dx)
             {
                 acc += filter_tap(slot, dy * G::filter_w + dx) * tile_row[dx];
@@ -84,23 +85,21 @@ namespace tiled_convolution
     void convl_halo(Image<const T> in, Image<float> out, int slot, cudaStream_t stream, int batch = 1, std::ptrdiff_t in_image_stride = 0, std::ptrdiff_t out_image_stride = 0)
     {
         if(in.width != out.width || in.height != out.height)
-            throw std::invalid_argument("input width " + std::to_string(in.width) + " is not the same as output width " + std::to_string(out.width)
-                                        + "or the input height" + std::to_string(in.height) + "is not the same as the output height " + std::to_string(out.height));
+            throw std::invalid_argument("convl_halo: input " + std::to_string(in.width) + "x" + std::to_string(in.height) + " != output " +
+                                         std::to_string(out.width) + "x" + std::to_string(out.height));
                                     
         if(slot < 0 || slot >= filter_slots)
-            throw std::out_of_range("slot is not within range" + std::to_string(filter_slots));
+            throw std::out_of_range("convl_halo: slot is not within range" + std::to_string(filter_slots));
 
         if(batch < 1 || batch > 65535)
-            throw std::invalid_argument("batch size is out of range");
+            throw std::invalid_argument("convl_halo: batch" + std::to_string(batch) + " outside [1, 65535]");
+            
         if(batch > 1)
         {
             const std::ptrdiff_t in_min = static_cast<ptrdiff_t>(in.pitch) * in.height; 
             const std::ptrdiff_t out_min = static_cast<ptrdiff_t>(out.pitch) * out.height;
-            if(in_image_stride < in_min)
-                throw std::out_of_range("input image stride is less than input minimum");
-            
-            if(out_image_stride < out_min)
-                throw std::out_of_range("output image stride is less than the output minimum");
+            if(in_image_stride < in_min || out_image_stride < out_min)
+                throw std::invalid_argument("convl_halo: batched images overlapping (stride < pitch * height)");
         }
 
         check_border_contract<Border>(in.width, in.height, R);

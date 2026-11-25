@@ -30,6 +30,7 @@ namespace tiled_convolution
         static_assert(TX % 32 == 0 || 32 % TX == 0, "CacheGeometry: TX must be divisible or must be a multiple of 32");
         static_assert(threads % 32 == 0, "CacheGeometry: block size must be a multiple of a warp");
     };  
+
     template <int R, typename Border, int TX, int TY, typename T>
     __global__ void __launch_bounds__(TX * TY) convl_cache_kernel(Image<const T> in, Image<float> out, std::ptrdiff_t in_image_stride, std::ptrdiff_t out_image_stride, int slot)
     {//launcher can treat this and convl_halo_kernel as interchangeable
@@ -46,27 +47,24 @@ namespace tiled_convolution
 
         const int ox = static_cast<int>(blockIdx.x) * TX + tx;
         const int oy = static_cast<int>(blockIdx.y) * TY + ty;
-
-        //prob something missing here
         
         const bool reachable = ox <= src.width - 1 + R && oy <= src.height - 1 + R;
-
         tile[ty * TX + tx] = reachable ? static_cast<float>(Border::load(src, ox, oy)) : 0.0f;
         __syncthreads();
 
         if(ox >= dst.width || oy >= dst.height)
-        {
             return;
-        }
 
         float acc = 0.0f;
-        #pragma unroll 1
+
+#pragma unroll 1
         for(int dy = 0; dy < G::filter_w; ++dy)
         {
             const int ly = ty + dy - R;
             const int gy = oy + dy - R;
             const bool row_in = static_cast<unsigned>(ly) < static_cast<unsigned>(TY);
-            #pragma unroll
+
+#pragma unroll
             for(int dx = 0; dx < G::filter_w; ++dx)
             {
                 const int lx = tx + dx - R;
@@ -85,14 +83,16 @@ namespace tiled_convolution
             throw std::invalid_argument("convl_cache: input " + std::to_string(in.width) + "x" + std::to_string(in.height) + " != output " + std::to_string(out.width) + "x" + std::to_string(out.height));
 
         if(slot < 0 || slot >= filter_slots)
-            throw std::out_of_range("convl_cache: slot " + std::to_string(slot) + " outside [0, " + std::to_string(filter_slots) + "]");
+            throw std::out_of_range("convl_cache: slot " + std::to_string(slot) + " outside [0, " + std::to_string(filter_slots) + ")");
+
+        if(batch < 1 || batch > 65535)
+            throw std::invalid_argument("convl_cache: batch " + std::to_string(batch) + "outside [1, 65535]");
 
         if(batch > 1)
         {
             const std::ptrdiff_t in_min = static_cast<std::ptrdiff_t>(in.pitch) * in.height;
             const std::ptrdiff_t out_min = static_cast<std::ptrdiff_t>(out.pitch) * out.height;
-
-            if(in_image_stride< in_min || out_image_stride < out_min)
+            if(in_image_stride < in_min || out_image_stride < out_min)
                 throw std::invalid_argument("convl_cache: batched images overlap(stride < pitch * height)");
         }
         check_border_contract<Border>(in.width, in.height, R);
