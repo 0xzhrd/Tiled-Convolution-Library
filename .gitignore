@@ -1,2 +1,9 @@
 .vscode/
 /build/
+/bench.csv
+.venv/
+*.pyc
+__pycache__/
+*.ncu-rep
+*.nsys-rep
+/bench.csv

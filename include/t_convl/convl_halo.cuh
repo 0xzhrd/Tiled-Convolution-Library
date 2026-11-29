@@ -59,6 +59,7 @@ namespace tiled_convolution
 
             const bool reachable = gx <= src.width - 1 + R && gy <= src.height - 1 + R;
             tile[ly * G::stride + lx] = reachable ? static_cast<float>(Border::load(src, gx, gy)) : 0.0f;
+
         }
         __syncthreads();
 
