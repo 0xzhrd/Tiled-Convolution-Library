@@ -38,7 +38,7 @@ namespace tiled_convolution
 
     struct SelectorConfig
     {
-        int cache_max_radius = 3; //placeholder
+        int cache_max_radius = -1; //4060 sweep: cache never faster at any radius (docs/crossover.md); revisit for orin
     };
 
     inline Variant select_variant(int radius, const SelectorConfig &cfg)

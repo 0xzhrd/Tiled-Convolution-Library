@@ -36,13 +36,25 @@ namespace
 // ===========================================================================
 void test_selector()
 {
+    // Default: measured on the 4060 (docs/crossover.md), cache is never faster, so Auto must
+    // pick halo at every legal radius.
     const SelectorConfig def;
-    CHECK(select_variant(0, def) == Variant::Cache, "r=0 -> cache");
-    CHECK(select_variant(def.cache_max_radius, def) == Variant::Cache, "r=threshold -> cache");
-    CHECK(select_variant(def.cache_max_radius + 1, def) == Variant::Halo, "r=threshold+1 -> halo");
-    CHECK(select_variant(15, def) == Variant::Halo, "r=15 -> halo");
+    for (int r = 0; r <= max_filter_radius; ++r)
+    {
+        char msg[64];
+        std::snprintf(msg, sizeof msg, "default: r=%d -> halo", r);
+        CHECK(select_variant(r, def) == Variant::Halo, msg);
+    }
 
+    // The threshold still works when a GPU needs one (e.g. if the Orin sweep differs):
+    // both sides of it, and both ends of the radius range.
     SelectorConfig custom;
+    custom.cache_max_radius = 3;
+    CHECK(select_variant(0, custom) == Variant::Cache, "threshold 3: r=0 -> cache");
+    CHECK(select_variant(3, custom) == Variant::Cache, "threshold 3: r=3 -> cache");
+    CHECK(select_variant(4, custom) == Variant::Halo, "threshold 3: r=4 -> halo");
+    CHECK(select_variant(15, custom) == Variant::Halo, "threshold 3: r=15 -> halo");
+
     custom.cache_max_radius = 9;
     CHECK(select_variant(9, custom) == Variant::Cache && select_variant(10, custom) == Variant::Halo,
           "custom threshold 9");
@@ -124,23 +136,39 @@ void check_dispatch(Context& ctx, const PitchedImage<float>& in, PitchedImage<fl
 
     char msg[160];
 
-    const Variant forced[] = {Variant::Halo, Variant::Cache, Variant::Auto};
-    for (Variant v : forced)
+    // Forced variants, Auto with the default selector (always halo), and Auto with a
+    // threshold-3 selector, so Auto's route to the cache kernel stays tested.
+    SelectorConfig threshold3;
+    threshold3.cache_max_radius = 3;
+    struct Case
     {
-        opt.variant = v;
+        Variant        variant;
+        SelectorConfig selector;
+        const char*    selector_name;
+    };
+    const Case cases[] = {{Variant::Halo, SelectorConfig(), "default"},
+                          {Variant::Cache, SelectorConfig(), "default"},
+                          {Variant::Auto, SelectorConfig(), "default"},
+                          {Variant::Auto, threshold3, "threshold 3"}};
+
+    for (const Case& c : cases)
+    {
+        opt.variant  = c.variant;
+        opt.selector = c.selector;
         out.poison(s);
         const Variant ran = convl2d(ctx.bank, kSlot, R, in.const_view(), out.view(), s, opt);
         const std::vector<float> got = out.download(s);
 
-        const Variant expected = (v == Variant::Auto) ? select_variant(R, opt.selector) : v;
+        const Variant expected = (c.variant == Variant::Auto) ? select_variant(R, c.selector) : c.variant;
         const std::vector<float>& want = (expected == Variant::Halo) ? want_halo : want_cache;
 
-        std::snprintf(msg, sizeof msg, "R=%d %s requested=%s: ran=%s (want %s)", R,
-                      border_name(Border::mode), variant_name(v), variant_name(ran), variant_name(expected));
+        std::snprintf(msg, sizeof msg, "R=%d %s requested=%s (%s selector): ran=%s (want %s)", R,
+                      border_name(Border::mode), variant_name(c.variant), c.selector_name,
+                      variant_name(ran), variant_name(expected));
         CHECK(ran == expected, msg);
 
-        std::snprintf(msg, sizeof msg, "R=%d %s requested=%s: output matches the direct launcher bit for bit",
-                      R, border_name(Border::mode), variant_name(v));
+        std::snprintf(msg, sizeof msg, "R=%d %s requested=%s (%s selector): output matches the direct launcher",
+                      R, border_name(Border::mode), variant_name(c.variant), c.selector_name);
         CHECK(same_bits(got, want), msg);
     }
 }

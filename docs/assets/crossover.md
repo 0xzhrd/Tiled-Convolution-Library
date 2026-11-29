@@ -42,7 +42,71 @@ Ratio by filter size at the large-image plateau (from `ratio_4060_reflect101_b4.
 The ratio does not grow smoothly with radius: there is a dip at 7×7, a bump at 23×23 and a jump
 at 31×31. Sections 4–5 explain each.
 
-<!-- TODO: add the zero and clamp border results, and the margin of halo over cuDNN / NPP. -->
+### 3.1 Zero border, batch 1 (`ratio_4060_zero_b1.png`)
+
+Cache never wins here either, at the border that is cheapest for it. The smallest ratio is 1.0×
+(3×3 at 128×128). At 1920×1080:
+
+| Filter | 3×3 | 5×5 | 7×7 | 9×9 | 11×11 | 13×13 | 15×15 | 17×17 | 19×19 | 21×21 | 23×23 | 25×25–31×31 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| zero, b1 | 1.5 | 1.9 | 1.9 | 1.9 | 2.0 | 1.9 | 2.2 | 2.5 | 2.8 | 3.0 | 3.2 | 3.4 |
+
+- The gap is smaller than with reflect101 at every filter size (31×31: 3.4× vs ~5.7×), consistent
+  with cache paying the border rule inside its per-tap path (section 6.1).
+- The ratio rises smoothly with filter size. The dip at 7×7, the bump at 23×23 and the jump at
+  31×31 appear only with reflect101, so they belong to the reflect101 instantiations of the cache
+  kernel.
+  <!-- TODO: check with cuobjdump whether the BorderZero cache kernels avoid the 93/172-register
+       counts at R=11 and R=15 (section 4 lists reflect101 only). -->
+- Two isolated cells stand out from their neighbours: 3×3 at 2560×1440 (2.0×) and 11×11 at
+  1024×1024 (1.4×). Probably timing noise. <!-- TODO: compare their p99 with their median. -->
+- The quick run measured 2.8× for 31×31, zero, 1920×1080, batch 1; the full sweep shows 3.4× for
+  the same cell. Halo's median is identical in both runs (3.458 vs 3.459 ms); cache moved from
+  9.78 ms to 11.82 ms. The quick run's cache p99 was already 11.67 ms, so cache was switching
+  between two speeds during that run, and the sweep measured the slower one throughout. The cause
+  is unconfirmed (a clock or power state of the laptop GPU under WSL2 is plausible). Cache's
+  timings should be read as ±~20% between runs; halo's are stable.
+
+### 3.2 Clamp border, batch 1: fastest runner (`winner_4060_clamp_b1.png`)
+
+Cache is never the fastest runner. NPP is fastest at 3×3 and 5×5 for every image from 256×256
+up; halo is fastest for those filters at 64×64 and 128×128, and for every filter from 7×7 up,
+except a single cell (7×7 at 3200×1800, NPP). That cell is a near-tie: NPP leads by 3.3%, within
+WSL2 noise.
+
+### 3.4 Against the libraries (all borders and batch sizes, from `scripts/margins.py`)
+
+Ratios are the library's median time divided by halo's, so above 1 means halo is faster.
+
+| | Cells | Library faster than halo | Median ratio | Range | Median by filter size |
+|---|---|---|---|---|---|
+| cuDNN (zero border only) | 720 | **0** | 2.19 | 1.00–13.86 | 3×3: 1.35; 5×5–31×31: 2.16–2.57 |
+| NPP (clamp border only) | 720 | **74** | 1.98 | 0.42–5.71 | 3×3: 0.73; 5×5: 0.68; 7×7–31×31: 1.91–1.99 |
+
+- **cuDNN never beats halo.** Its smallest ratio is an exact tie at 128×128. The wide range
+  (up to 13.86×) means cuDNN's relative cost varies strongly with image size and batch; the
+  median is across all of them.
+- **NPP beats halo at 3×3 and 5×5**: in the 74 cells NPP wins, its lead over halo is 1.02–2.39×
+  (median 1.50×). From 7×7 up, halo is about 2× faster than NPP at every radius.
+
+### 3.5 Cells won, and ties
+
+| Border | halo | NPP | "cache" | "cuDNN" |
+|---|---|---|---|---|
+| zero | 717 | — | 1 | 2 |
+| clamp | 643 | 74 | 3 | 0 |
+| reflect101 | 719 | — | 1 | 0 |
+
+Every "cache" and "cuDNN" win in this table has a margin of exactly 1.000 over the runner-up. All
+are at 64×64 or 128×128, where each kernel runs for only a few microseconds and the medians of
+different runners come out identical. These are exact ties, broken arbitrarily by the sort order,
+and they agree with the strict check in 3.3 (cache faster than halo in 0 cells).
+
+### 3.3 Coverage
+
+Whole-CSV check: cache's median time is lower than halo's in **0 of 2160 cells** (every border,
+batch size, filter size and image size). Maps reviewed in detail: reflect101 batch 4 (winner and
+ratio), zero batch 1 (ratio), clamp batch 1 (winner).
 
 ## 4. Register counts (cache, reflect101, sm_87/sm_89)
 

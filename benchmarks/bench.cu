@@ -73,9 +73,6 @@ using namespace tiled_convolution;
 namespace
 {
 
-// ===========================================================================
-// Grid constants (needed by the command-line parser to validate subset flags)
-// ===========================================================================
 struct Size
 {
     int w, h;
@@ -83,7 +80,6 @@ struct Size
 
 bool operator==(const Size& a, const Size& b) { return a.w == b.w && a.h == b.h; }
 
-// 16 input sizes: small squares, classic video formats, and the 4K frame Eagle Eye ingests.
 const Size kSizes[] = {{64, 64},     {128, 128},   {256, 256},   {320, 240},
                        {512, 512},   {640, 480},   {800, 600},   {960, 540},
                        {1024, 1024}, {1280, 720},  {1600, 900},  {1920, 1080},

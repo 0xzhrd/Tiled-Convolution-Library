@@ -15,6 +15,7 @@
 cmake_minimum_required(VERSION 3.24)
 project(tiled_convolution VERSION 1.0 LANGUAGES CXX)
 
+option(T_CONVL_BUILD_HARNESS "Build tests, benchmar and demo" ${PROJECT_IS_TOP_LEVEL})
 option(T_CONVL_BUILD_CUDA "Build GPU tests and the benchmark (needs nvcc)" ON)
 option(T_CONVL_WITH_OPENCV "Add the OpenCV-CUDA baseline to the benchmark" OFF)
 
@@ -36,6 +37,11 @@ target_include_directories(tiled_convolution INTERFACE
     $<INSTALL_INTERFACE:include>)
 target_compile_features(tiled_convolution INTERFACE cxx_std_14)
 
+# Everything below is harness(a project that adds this with add_subdirectory() gets the library target only: no tests, no cuDNN, or NPP requirements)
+if(NOT T_CONVL_BUILD_HARNESS)
+    return()
+endif()
+
 enable_testing()
 
 # Warnings as errors for our own harnesses, per compiler
@@ -46,7 +52,6 @@ function(t_convl_warnings target)
 endfunction()
 
 # Host only tests: plain c++, no CUDA anywhere 
-
 foreach(t test_boundary test_reference)
     add_executable(${t} tests/${t}.cpp)
     target_link_libraries(${t} PRIVATE tiled_convolution)
@@ -60,7 +65,6 @@ if(NOT T_CONVL_BUILD_CUDA)
 endif()
 
 # CUDA: one fat binary for the Orin(sm_87), the RTX 4060(sm_89) and the Hopper(sm_90)
-
 if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
     set(CMAKE_CUDA_ARCHITECTURES 87 89 90)
 endif()
@@ -69,7 +73,7 @@ set(CMAKE_CUDA_STANDARD 14)
 set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 find_package(CUDAToolkit REQUIRED)
 
-# GPU tests, exit code 77 means "no GPU here": CTest reports it as skipped not passed
+# GPU tests, exit code 77 means 'no GPU here': CTest reports it as skipped and not passed
 foreach(t test_filter_bank test_correctness test_convl2d)
     add_executable(${t} tests/${t}.cu)
     target_include_directories(${t} PRIVATE tests)
@@ -80,13 +84,13 @@ foreach(t test_filter_bank test_correctness test_convl2d)
 endforeach()
 
 # Baselines and the benchmark: need cuDNN and NPP. cuDNN is a separate install, without it these two targets are left out with a message
-
+# suffixes cover for desktop(x86_64) and orin(aarch64)
 find_path(CUDNN_INCLUDE_DIR cudnn.h
     HINTS ${CUDNN_ROOT} $ENV{CUDNN_ROOT} ${CUDAToolkit_INCLUDE_DIRS}
-    PATH_SUFFIXES include include/x86_64-linux-gnu)
+    PATH_SUFFIXES include include/x86_64-linux-gnu include/aarch64-linux-gnu)
 find_library(CUDNN_LIBRARY NAMES cudnn libcudnn.so.9
     HINTS ${CUDNN_ROOT} $ENV{CUDNN_ROOT} ${CUDAToolkit_LIBRARY_DIR}
-    PATH_SUFFIXES lib lib64 lib/x86_64-linux-gnu)
+    PATH_SUFFIXES lib lib64 lib/x86_64-linux-gnu lib/aarch64-linux-gnu)
 
 if(NOT CUDNN_INCLUDE_DIR OR NOT CUDNN_LIBRARY OR NOT TARGET CUDA::nppif)
     message(WARNING "tiled_convolution: cuDNN or NPP not found; test_baselines and bench are not built. "
@@ -103,7 +107,7 @@ target_link_libraries(t_convl_baselines INTERFACE ${CUDNN_LIBRARY} CUDA::nppif C
 if(T_CONVL_WITH_OPENCV)
     find_package(OpenCV REQUIRED COMPONENTS core cudafilters)
     target_compile_definitions(t_convl_baselines INTERFACE T_CONVL_WITH_OPENCV)
-    target_link_libraries(t_convl_basleines INTERFACE ${OpenCV_LIBS})
+    target_link_libraries(t_convl_baselines INTERFACE ${OpenCV_LIBS})
     target_include_directories(t_convl_baselines INTERFACE ${OpenCV_INCLUDE_DIRS})
 endif()
 
