@@ -41,62 +41,66 @@ namespace tiled_convolution
                     {
                         throw Unsupported("cuDNN pads with zeroes only (border mode " + std::string(border_name(border)) + ")");
                     }
-                    const int r = filter.radius();
-                    const int filter_w = filter.width();
-
-                    T_CONVL_CHECK_CUDNN(cudnnCreate(&handle_));
-                    T_CONVL_CHECK_CUDNN(cudnnSetStream(handle_, stream));
-
-                    const int n_in = static_cast<int>(batch > 1 ? in_image_stride : static_cast<std::ptrdiff_t>(in.pitch) * in.height);
-                    const int n_out = static_cast<int>(batch > 1 ? out_image_stride : static_cast<std::ptrdiff_t>(out.pitch) * out.height);
-
-                    T_CONVL_CHECK_CUDNN(cudnnCreateTensorDescriptor(&in_desc_));
-                    T_CONVL_CHECK_CUDNN(cudnnSetTensor4dDescriptorEx(in_desc_, CUDNN_DATA_FLOAT, batch, 1, in.height, in.width, n_in, n_in, in.pitch, 1));
-                    T_CONVL_CHECK_CUDNN(cudnnCreateTensorDescriptor(&out_desc_));
-                    T_CONVL_CHECK_CUDNN(cudnnSetTensor4dDescriptorEx(out_desc_, CUDNN_DATA_FLOAT, batch, 1, out.height, out.width, n_out, n_out, out.pitch, 1));
-
-                    T_CONVL_CHECK_CUDNN(cudnnCreateFilterDescriptor(&filter_desc_));
-                    T_CONVL_CHECK_CUDNN(cudnnSetFilter4dDescriptor(filter_desc_, CUDNN_DATA_FLOAT, CUDNN_TENSOR_NCHW, 1, 1, filter_w, filter_w));
-
-                    T_CONVL_CHECK_CUDNN(cudnnCreateConvolutionDescriptor(&conv_desc_));
-                    T_CONVL_CHECK_CUDNN(cudnnSetConvolution2dDescriptor(conv_desc_, r, r, 1, 1, 1, 1, CUDNN_CROSS_CORRELATION, CUDNN_DATA_FLOAT));
-                    T_CONVL_CHECK_CUDNN(cudnnSetConvolutionMathType(conv_desc_, CUDNN_FMA_MATH));
-
-                    weights_ = DeviceBuffer<float>(filter.size());
-                    T_CONVL_CHECK_CUDA(cudaMemcpyAsync(weights_.data(), filter.data(), weights_.bytes(), cudaMemcpyHostToDevice, stream));
-
-                    cudnnConvolutionFwdAlgoPerf_t perf[CUDNN_CONVOLUTION_FWD_ALGO_COUNT];
-                    int returned = 0;
-                    T_CONVL_CHECK_CUDNN(cudnnFindConvolutionForwardAlgorithm(handle_, in_desc_, filter_desc_, conv_desc_, out_desc_, CUDNN_CONVOLUTION_FWD_ALGO_COUNT, &returned, perf));
-
-                    bool found = false;
-                    for(int i = 0; i < returned && !found; ++i)
+                    try
                     {
-                        if(perf[i].status == CUDNN_STATUS_SUCCESS)
+                        const int r = filter.radius();
+                        const int filter_w = filter.width();
+
+                        T_CONVL_CHECK_CUDNN(cudnnCreate(&handle_));
+                        T_CONVL_CHECK_CUDNN(cudnnSetStream(handle_, stream));
+
+                        const int n_in = static_cast<int>(batch > 1 ? in_image_stride : static_cast<std::ptrdiff_t>(in.pitch) * in.height);
+                        const int n_out = static_cast<int>(batch > 1 ? out_image_stride : static_cast<std::ptrdiff_t>(out.pitch) * out.height);
+
+                        T_CONVL_CHECK_CUDNN(cudnnCreateTensorDescriptor(&in_desc_));
+                        T_CONVL_CHECK_CUDNN(cudnnSetTensor4dDescriptorEx(in_desc_, CUDNN_DATA_FLOAT, batch, 1, in.height, in.width, n_in, n_in, in.pitch, 1));
+                        T_CONVL_CHECK_CUDNN(cudnnCreateTensorDescriptor(&out_desc_));
+                        T_CONVL_CHECK_CUDNN(cudnnSetTensor4dDescriptorEx(out_desc_, CUDNN_DATA_FLOAT, batch, 1, out.height, out.width, n_out, n_out, out.pitch, 1));
+
+                        T_CONVL_CHECK_CUDNN(cudnnCreateFilterDescriptor(&filter_desc_));
+                        T_CONVL_CHECK_CUDNN(cudnnSetFilter4dDescriptor(filter_desc_, CUDNN_DATA_FLOAT, CUDNN_TENSOR_NCHW, 1, 1, filter_w, filter_w));
+
+                        T_CONVL_CHECK_CUDNN(cudnnCreateConvolutionDescriptor(&conv_desc_));
+                        T_CONVL_CHECK_CUDNN(cudnnSetConvolution2dDescriptor(conv_desc_, r, r, 1, 1, 1, 1, CUDNN_CROSS_CORRELATION, CUDNN_DATA_FLOAT));
+                        T_CONVL_CHECK_CUDNN(cudnnSetConvolutionMathType(conv_desc_, CUDNN_FMA_MATH));
+
+                        weights_ = DeviceBuffer<float>(filter.size());
+                        T_CONVL_CHECK_CUDA(cudaMemcpyAsync(weights_.data(), filter.data(), weights_.bytes(), cudaMemcpyHostToDevice, stream));
+
+                        cudnnConvolutionFwdAlgoPerf_t perf[CUDNN_CONVOLUTION_FWD_ALGO_COUNT];
+                        int returned = 0;
+                        T_CONVL_CHECK_CUDNN(cudnnFindConvolutionForwardAlgorithm(handle_, in_desc_, filter_desc_, conv_desc_, out_desc_, CUDNN_CONVOLUTION_FWD_ALGO_COUNT, &returned, perf));
+
+                        bool found = false;
+                        for(int i = 0; i < returned && !found; ++i)
                         {
-                            algo_ = perf[i].algo;
-                            workspace_size_ = perf[i].memory;
-                            found = true;
+                            if(perf[i].status == CUDNN_STATUS_SUCCESS)
+                            {
+                                algo_ = perf[i].algo;
+                                workspace_size_ = perf[i].memory;
+                                found = true;
+                            }
                         }
-                    }
-                    if(!found)
-                    {
-                        throw Unsupported("cuDNN did not find a valid algorithm for this configuration");
-                    }
+                        if(!found)
+                        {
+                            throw Unsupported("cuDNN did not find a valid algorithm for this configuration");
+                        }
 
-                    if(workspace_size_ > 0)
+                        if(workspace_size_ > 0)
+                        {
+                            workspace_ = DeviceBuffer<unsigned char>(workspace_size_);
+                        } 
+                    }
+                    catch(...)
                     {
-                        workspace_ = DeviceBuffer<unsigned char>(workspace_size_);
+                        release();
+                        throw;
                     }
                 }
 
                 ~CudnnConv()
                 {
-                    if(conv_desc_ != nullptr) cudnnDestroyConvolutionDescriptor(conv_desc_);
-                    if(filter_desc_ != nullptr) cudnnDestroyFilterDescriptor(filter_desc_);
-                    if(out_desc_ != nullptr) cudnnDestroyTensorDescriptor(out_desc_);
-                    if(in_desc_ != nullptr) cudnnDestroyTensorDescriptor(in_desc_);
-                    if(handle_ != nullptr) cudnnDestroy(handle_);
+                    release();
                 }
 
                 CudnnConv(const CudnnConv &) = delete;
@@ -133,6 +137,35 @@ namespace tiled_convolution
                 std::size_t workspace_size_ = 0;
                 DeviceBuffer<float> weights_;
                 DeviceBuffer<unsigned char> workspace_;
+
+                void release() noexcept
+                {
+                    if(conv_desc_ != nullptr)
+                    {
+                        cudnnDestroyConvolutionDescriptor(conv_desc_);
+                        conv_desc_ = nullptr;
+                    }
+                    if(filter_desc_ != nullptr)
+                    {
+                        cudnnDestroyFilterDescriptor(filter_desc_);
+                        filter_desc_ = nullptr;
+                    }
+                    if(out_desc_ != nullptr)
+                    {
+                        cudnnDestroyTensorDescriptor(out_desc_);
+                        out_desc_ = nullptr;
+                    }
+                    if(in_desc_ != nullptr)
+                    {
+                        cudnnDestroyTensorDescriptor(in_desc_);
+                        in_desc_ = nullptr;
+                    }
+                    if(handle_ != nullptr)
+                    {
+                        cudnnDestroy(handle_);
+                        handle_ = nullptr;
+                    }
+                }
         };
     }
 }
