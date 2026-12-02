@@ -169,15 +169,19 @@ fewer taps. Most likely the compiler kept divergent branches for R=2 and predica
 for R≥3. So the ratio is inflated at 5×5 rather than low at 7×7.
 <!-- TODO: confirm by comparing the SASS of cache R=2 and R=3 on ncu's Source page. -->
 
-**6.4 Halo is limited by shared-memory throughput.** In every halo report, SM throughput and
-memory throughput are identical (up to 99.3%), meaning the same unit, the L1/shared-memory
-pipe, is the busiest in both. Halo is at the hardware limit of its design. Its shared-memory
-bank conflicts are negligible (~45 per block at R=15, against ~7,700 shared loads per block).
-<!-- TODO: confirm the bottleneck unit in the Memory Workload Analysis section of a halo report. -->
+**6.4 Halo is limited by the shared-memory instruction path.** In every halo report, SM
+throughput and memory throughput are identical (up to 99.3%). The warp-stall breakdown at R=15
+identifies the unit: the top stall is **MIO throttle, 15.3 cycles per issued instruction**, meaning
+warps wait because the queue that feeds shared-memory load instructions is full. The shared-memory
+*data* pipe is only at 49.5%, so the limit is the number of shared-load instructions per cycle, not
+the bytes they move. Constant-cache misses on the filter coefficients are also present (1.47 cycles)
+but hidden behind the MIO wait. L2 use is 1.4%. Bank conflicts are negligible (~45 per block at
+R=15, against ~7,700 shared loads per block). (An earlier version of this section said "limited by
+shared-memory throughput"; the stall data refined that.)
 
-Summary: neither kernel is limited by DRAM. Halo is limited by on-chip shared-memory
-bandwidth. Cache is limited by instruction count, and at R=11 and R=15 additionally by
-occupancy.
+Summary: neither kernel is limited by DRAM. Halo is limited by the rate of shared-memory load
+instructions (MIO queue). Cache is limited by instruction count, and at R=11 and R=15
+additionally by occupancy.
 
 ## 7. Decision
 
@@ -194,11 +198,119 @@ cache is never chosen, and `test_selector` is updated to match.
 
 ## 9. Follow-ups
 
-- Orin NX (sm_87): rerun sweep and profiles. sm_87 shares the register counts above, so the
-  same cliffs are expected; the smaller memory system may change the halo bottleneck.
+- Orin NX (sm_87): done for MAXN_SUPER, see section 10. Still open: the deployment power mode
+  (25 W subset measured, analysis pending; 15 W not yet run) and real footage (`filter_demo`).
 - Optional: `__launch_bounds__(256, 3)` on cache to separate the occupancy cost (6.2) from the
   instruction cost (6.1).
-- Halo is shared-memory-bound, so its next speed-up is register tiling: each thread computes
-  2–4 adjacent outputs and reuses loaded values, cutting shared loads per multiply-add.
+- Register tiling (each thread computes 2–4 adjacent outputs): fewer shared-load instructions
+  per multiply-add (the 4060's MIO limit) and fewer constant-coefficient reads per multiply-add
+  (the Orin's constant-cache limit); with wider tiles, a fuller tile-load pass and fewer barriers
+  per output (the Orin's small-filter limit). See section 10.4.
 - A fairer cache variant would skip border checks entirely in interior blocks (most blocks at
   1080p), removing most of the per-tap bookkeeping.
+
+## 10. Jetson Orin NX (sm_87): the deployment GPU
+
+### 10.1 Board and measurement conditions
+
+| | |
+|---|---|
+| Board | Jetson Orin NX 16 GB, Engineering Reference Developer Kit Super |
+| Software | L4T R36.4.7 (JetPack 6.2 series), CUDA 12.6 (nvcc 12.6.68), cuDNN 9.20 (built for CUDA 12.9), NPP 12.3 |
+| GPU | sm_87, 8 SMs, 1,536 threads and 65,536 registers per SM, 164 KB shared memory per SM, 4 MB L2 |
+| Memory | 15.3 GB shared between CPU and GPU |
+| Build | `-DCMAKE_CUDA_ARCHITECTURES=87`, Release |
+| Power mode | MAXN_SUPER, `jetson_clocks` (GPU pinned at 1173 MHz, EMC at 3199 MHz), fan at full |
+| Thermal (quick run) | GPU clock 1171–1173 MHz for the whole run, peak 65.9 °C, peak module input 21.0 W |
+
+### 10.2 Correctness on sm_87
+
+All six suites pass. `compute-sanitizer` memcheck, racecheck and synccheck report 0 errors on
+`test_correctness` (on Jetson the sanitizer needs root). cuDNN 9.20 runs correctly against the
+board's CUDA 12.6 (`test_baselines`). `cuobjdump` shows **identical register counts on sm_87 and
+sm_89** for both kernels at every radius (cache: 172 at R=15, 93 at R=11; halo: 30–36), and ncu
+shows identical instruction counts (e.g. halo R=15: 225.0 M vs 225.2 M). Every difference below
+is therefore the hardware, not the code.
+
+### 10.3 Full sweep (`results/orin-maxn_super.csv`)
+
+8640 rows, 0 errors, 3 h 35 min. **Cache is faster than halo in 0 of 2160 cells.** Repeat
+measurements of the 4K cells hours apart agree within 0.99–1.01 for every runner (cache included;
+on the 4060 cache varied ~20% between runs).
+
+| Measure | RTX 4060 | Orin NX |
+|---|---|---|
+| Cells won (Zero / Reflect101 / Clamp) | halo 717 / 719 / 643, NPP 74 (rest: exact ties) | **halo 720 / 720 / 635, NPP 85** |
+| Halo over cache, Reflect101, median (range) | 3.38× (1.11–6.04) | **5.08× (1.18–8.45)** |
+| Halo over cache, Zero, median | 1.93× | **2.46×** |
+| cuDNN ÷ halo time, median (range); cuDNN faster | 2.19 (1.00–13.86); 0 cells | **2.50 (1.00–4.81); 0 cells** |
+| NPP ÷ halo time at 3×3 / 5×5 | 0.73 / 0.68 | **0.45 / 0.49** |
+| NPP ÷ halo time, 7×7 to 31×31 | 1.91–1.99 | **1.51–1.90** |
+
+Halo time per 1080p frame (batch 1, MAXN_SUPER): 3×3 0.46 ms, 7×7 0.66 ms, 15×15 2.0 ms,
+31×31 9.2–9.5 ms. At 4K, 31×31 takes ~37 ms per frame.
+
+At 3×3, halo moves the minimum traffic (16.6 MB per 1080p frame) at an effective ~37 GB/s,
+NPP at ~86 GB/s. On the 4060 this gap was hidden because the frame fit in its 24 MB L2.
+
+**Data handling, for traceability:**
+- The sweep's cuDNN rows for Zero border at 3840×2160, batches 4 and 8 (30 cells) were replaced by
+  measurements taken one cell per process. In the sweep, 25 of them failed with
+  `CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED`; all 30 succeed in fresh processes.
+- A separate 4K re-run (batches 1 and 4) had been appended to the sweep CSV; the duplicates were
+  removed, keeping the sweep's own rows. The re-run files are kept as repeat measurements
+  (`results/repeat/`).
+
+**cuDNN memory on the Orin.** Run alone at 1080p and 1440p, peak memory in use was 9,132 MB for
+cuDNN against 3,141 MB (halo) and 3,158 MB (NPP), about 6 GB more, and the memory stayed allocated
+across cells. Over the 3½-hour sweep this exhausted the board's memory at 4K. halo and NPP add
+nothing measurable above their image buffers. A separate leak on cuDNN's setup-failure path
+(handle and descriptors not released when the constructor throws) was fixed in
+`cudnn_baseline.cuh`; it does not account for the growth.
+
+### 10.4 Profiles: why the Orin behaves differently (1080p, batch 1, Reflect101)
+
+| R | halo time | cache time | halo faster by | cache achieved occupancy | halo SM / memory throughput |
+|---|---|---|---|---|---|
+| 1 | 0.455 ms | 0.768 ms | 1.69× | 80.5% | 61.8% / 31.6% |
+| 2 | 0.540 ms | 1.823 ms | 3.38× | 83.8% | 76.1% / 48.8% |
+| 3 | 0.675 ms | 1.892 ms | 2.80× | 69.7% | 86.3% / 65.8% |
+| 11 | 5.01 ms | 28.81 ms | 5.76× | 31.8% | 79.0% / 76.9% |
+| 14 | 8.09 ms | 41.30 ms | 5.10× | 47.9% | 76.1% / 74.9% |
+| 15 | 9.16 ms | 76.68 ms | 8.37× | 16.0% | 75.4% / 75.1% |
+
+- **Cache behaves exactly as on the 4060**, in proportion: the same occupancy cliffs (33% at R=11,
+  16% at R=15), the same branch-efficiency problem at small R (63–69% at R=1–2), and a nearly
+  constant 3.8–4.0× slowdown, the ratio of the two GPUs' SM count × clock.
+- **Halo, large filters: limited by constant-cache misses.** At R=15 the top stall is the
+  immediate constant cache (5.8 cycles per issued instruction, 44% of all stall cycles): the 961
+  coefficients (3.8 KB) don't stay in the fastest constant cache. The shared-memory data pipe is
+  at 73.6% and L2 at 1.4%, so the 4 MB L2 is irrelevant here. On the 4060 the same kernel is
+  limited by the MIO queue (section 6.4), with constant-cache misses present but hidden.
+- **Halo slows only ~2.65× from the 4060** while cache slows ~3.9×. Per clock, the Orin's SMs issue
+  ~0.65 of halo's instructions per scheduler against ~0.46 on the 4060 (at its base clock, which
+  ncu uses by default), because the 4060 stalls on the MIO queue. 3.76 (raw SM × clock ratio)
+  ÷ 1.4 ≈ 2.67, matching the measurement.
+- **Halo, small filters: limited by the tile load.** At R=1 the top stalls are global-load latency
+  (long scoreboard, 6.2 cycles) and the barrier after the tile load (4.7 cycles): ~60% of 18 cycles
+  between instructions. L2 is at 9.6% and the shared-memory pipe at 21.9%, so it is latency, not
+  bandwidth. Structurally, an 18×18 tile loaded by 256 threads takes two passes, the second only
+  68 elements, and every warp waits at the barrier for it. This is why NPP wins 3×3 and 5×5.
+  (ncu reports DRAM read 0% on this board, which is taken as "not measured" on Jetson: the frame
+  cannot fit in the L2.)
+
+**Optimisation targets, from measurement:**
+
+| Filter size | Limit | What addresses it |
+|---|---|---|
+| Large, 4060 | shared-load instructions (MIO queue full) | register tiling; vectorised shared loads |
+| Large, Orin | constant-coefficient fetches | register tiling (coefficient reused across K outputs) |
+| Small, Orin | global-load latency and barrier wait | wider tiles (fuller load pass, fewer barriers per output); `float4` global loads; `cp.async` |
+
+### 10.5 Selector
+
+`plot_heatmap.py` suggests `cache_max_radius = 0` for every border (cache never wins at any
+measured radius), consistent with the default of `-1`. No per-device setting is needed.
+
+<!-- TODO 10.6: deployment power mode (25 W subset: clocks and compare.py summary; 15 W). -->
+<!-- TODO 10.7: real footage (filter_demo images and video, per-frame p99 against 33.3 ms). -->

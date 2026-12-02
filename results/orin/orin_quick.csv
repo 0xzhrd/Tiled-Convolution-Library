@@ -1,0 +1,150 @@
+# tiled convolution benchmark, 2026-11-30T14:02:43
+# label: orin-maxn_super
+# device: Orin sm_87, 8 SMs
+# cuda runtime 12060, driver 12060, cudnn 92000, npp 12.3.1
+# warmup 5, iters 50, tile 16x16, input fp32, QUICK grid
+runner,border,radius,ksize,width,height,batch,status,median_ms,p99_ms,min_ms,mean_ms,gpix_per_s,smem_bytes,cudnn_algo,detail
+halo,zero,1,3,256,256,1,ok,0.014272,0.020576,0.01408,0.0143994,4.59193,3456,,
+cache,zero,1,3,256,256,1,ok,0.018848,0.019296,0.018656,0.0188704,3.47708,1024,,
+cudnn,zero,1,3,256,256,1,ok,0.017824,0.01888,0.017568,0.0178611,3.67684,,2,
+npp,zero,1,3,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,1,3,256,256,1,ok,0.0152,0.01584,0.014816,0.0151168,4.31158,3456,,
+cache,clamp,1,3,256,256,1,ok,0.02496,0.025248,0.02464,0.0249715,2.62564,1024,,
+cudnn,clamp,1,3,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,1,3,256,256,1,ok,0.01008,0.010528,0.009664,0.0100352,6.50159,,,
+halo,reflect101,1,3,256,256,1,ok,0.01568,0.015968,0.015328,0.0156397,4.17959,3456,,
+cache,reflect101,1,3,256,256,1,ok,0.028,0.02832,0.027872,0.0280512,2.34057,1024,,
+cudnn,reflect101,1,3,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,1,3,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,3,7,256,256,1,ok,0.023328,0.02352,0.022944,0.0232403,2.80933,4224,,
+cache,zero,3,7,256,256,1,ok,0.05312,0.054016,0.052608,0.0531302,1.23373,1024,,
+cudnn,zero,3,7,256,256,1,ok,0.060352,0.060672,0.060032,0.0603546,1.0859,,2,
+npp,zero,3,7,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,3,7,256,256,1,ok,0.024544,0.025568,0.02432,0.024608,2.67014,4224,,
+cache,clamp,3,7,256,256,1,ok,0.058304,0.05872,0.058016,0.0583469,1.12404,1024,,
+cudnn,clamp,3,7,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,3,7,256,256,1,ok,0.044512,0.045088,0.044288,0.0445338,1.47232,,,
+halo,reflect101,3,7,256,256,1,ok,0.025536,0.02592,0.025248,0.0255181,2.56642,4224,,
+cache,reflect101,3,7,256,256,1,ok,0.06448,0.064864,0.064192,0.064505,1.01638,1024,,
+cudnn,reflect101,3,7,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,3,7,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,7,15,256,256,1,ok,0.07232,0.074432,0.07024,0.072279,0.906195,5760,,
+cache,zero,7,15,256,256,1,ok,0.233504,0.240992,0.227584,0.233494,0.280663,1024,,
+cudnn,zero,7,15,256,256,1,ok,0.197664,0.198208,0.19712,0.197677,0.331553,,2,
+npp,zero,7,15,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,7,15,256,256,1,ok,0.068768,0.069472,0.068448,0.0688045,0.953001,5760,,
+cache,clamp,7,15,256,256,1,ok,0.375136,0.375424,0.374688,0.375087,0.174699,1024,,
+cudnn,clamp,7,15,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,7,15,256,256,1,ok,0.118784,0.119136,0.118336,0.118777,0.551724,,,
+halo,reflect101,7,15,256,256,1,ok,0.070016,0.071968,0.069344,0.0703808,0.936015,5760,,
+cache,reflect101,7,15,256,256,1,ok,0.35776,0.358304,0.35728,0.357706,0.183184,1024,,
+cudnn,reflect101,7,15,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,7,15,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,15,31,256,256,1,ok,0.323072,0.331616,0.3144,0.323291,0.202853,8832,,
+cache,zero,15,31,256,256,1,ok,1.39651,1.42365,1.37421,1.39643,0.0469283,1024,,
+cudnn,zero,15,31,256,256,1,ok,0.745088,0.745952,0.744544,0.745078,0.0879574,,2,
+npp,zero,15,31,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,15,31,256,256,1,ok,0.312192,0.322912,0.293696,0.311301,0.209922,8832,,
+cache,clamp,15,31,256,256,1,ok,1.54035,1.54147,1.53971,1.5404,0.0425461,1024,,
+cudnn,clamp,15,31,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,15,31,256,256,1,ok,0.4656,0.466144,0.465184,0.465664,0.140756,,,
+halo,reflect101,15,31,256,256,1,ok,0.3112,0.325824,0.295104,0.310948,0.210591,8832,,
+cache,reflect101,15,31,256,256,1,ok,2.33411,2.33539,2.33277,2.33416,0.0280775,1024,,
+cudnn,reflect101,15,31,256,256,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,15,31,256,256,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,1,3,1280,720,1,ok,0.203584,0.204544,0.201984,0.203505,4.52688,3456,,
+cache,zero,1,3,1280,720,1,ok,0.245088,0.247296,0.242752,0.245144,3.76028,1024,,
+cudnn,zero,1,3,1280,720,1,ok,0.29344,0.294304,0.290816,0.29329,3.14068,,2,
+npp,zero,1,3,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,1,3,1280,720,1,ok,0.208832,0.21072,0.205248,0.208538,4.41312,3456,,
+cache,clamp,1,3,1280,720,1,ok,0.312928,0.315584,0.311552,0.313284,2.94509,1024,,
+cudnn,clamp,1,3,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,1,3,1280,720,1,ok,0.091264,0.092672,0.090656,0.0913498,10.0982,,,
+halo,reflect101,1,3,1280,720,1,ok,0.207008,0.208384,0.20496,0.206958,4.452,3456,,
+cache,reflect101,1,3,1280,720,1,ok,0.344512,0.345408,0.343744,0.344527,2.67509,1024,,
+cudnn,reflect101,1,3,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,1,3,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,3,7,1280,720,1,ok,0.2904,0.295328,0.28544,0.290467,3.17355,4224,,
+cache,zero,3,7,1280,720,1,ok,0.705984,0.708128,0.704544,0.706054,1.30541,1024,,
+cudnn,zero,3,7,1280,720,1,ok,0.894624,0.895488,0.893632,0.894607,1.03015,,2,
+npp,zero,3,7,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,3,7,1280,720,1,ok,0.299584,0.303712,0.29376,0.299448,3.07627,4224,,
+cache,clamp,3,7,1280,720,1,ok,0.762208,0.762976,0.761312,0.762202,1.20912,1024,,
+cudnn,clamp,3,7,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,3,7,1280,720,1,ok,0.558432,0.559232,0.557952,0.558481,1.65034,,,
+halo,reflect101,3,7,1280,720,1,ok,0.302624,0.303808,0.301696,0.302719,3.04536,4224,,
+cache,reflect101,3,7,1280,720,1,ok,0.845248,0.845952,0.844288,0.845313,1.09033,1024,,
+cudnn,reflect101,3,7,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,3,7,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,7,15,1280,720,1,ok,0.936832,0.943456,0.931808,0.937267,0.983741,5760,,
+cache,zero,7,15,1280,720,1,ok,3.16864,3.18656,3.15283,3.16923,0.29085,1024,,
+cudnn,zero,7,15,1280,720,1,ok,2.74154,2.74266,2.74061,2.74157,0.336162,,2,
+npp,zero,7,15,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,7,15,1280,720,1,ok,0.8848,0.88656,0.884064,0.884915,1.04159,5760,,
+cache,clamp,7,15,1280,720,1,ok,5.16016,5.16154,5.15907,5.16024,0.178599,1024,,
+cudnn,clamp,7,15,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,7,15,1280,720,1,ok,1.56992,1.57184,1.56896,1.5701,0.587036,,,
+halo,reflect101,7,15,1280,720,1,ok,0.897152,0.898752,0.896096,0.897221,1.02725,5760,,
+cache,reflect101,7,15,1280,720,1,ok,4.93869,4.93981,4.93773,4.93857,0.186608,1024,,
+cudnn,reflect101,7,15,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,7,15,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,15,31,1280,720,1,ok,4.22794,4.24941,4.20336,4.2283,0.217979,8832,,
+cache,zero,15,31,1280,720,1,ok,20.8396,20.9453,20.7103,20.8354,0.0442236,1024,,
+cudnn,zero,15,31,1280,720,1,ok,10.471,10.4749,10.4662,10.471,0.0880142,,2,
+npp,zero,15,31,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,15,31,1280,720,1,ok,4.08698,4.11872,4.04941,4.08663,0.225497,8832,,
+cache,clamp,15,31,1280,720,1,ok,21.7937,21.8124,21.7681,21.793,0.0422875,1024,,
+cudnn,clamp,15,31,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,15,31,1280,720,1,ok,6.40134,6.40243,6.40048,6.40132,0.14397,,,
+halo,reflect101,15,31,1280,720,1,ok,4.06451,4.09654,4.03238,4.06493,0.226743,8832,,
+cache,reflect101,15,31,1280,720,1,ok,33.9736,34.0033,33.9561,33.9748,0.027127,1024,,
+cudnn,reflect101,15,31,1280,720,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,15,31,1280,720,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,1,3,1920,1080,1,ok,0.449536,0.450816,0.442144,0.449092,4.61276,3456,,
+cache,zero,1,3,1920,1080,1,ok,0.544576,0.54704,0.541824,0.544487,3.80773,1024,,
+cudnn,zero,1,3,1920,1080,1,ok,0.589664,0.59216,0.58592,0.589514,3.51658,,2,
+npp,zero,1,3,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,1,3,1920,1080,1,ok,0.46208,0.464608,0.456256,0.461622,4.48753,3456,,
+cache,clamp,1,3,1920,1080,1,ok,0.700896,0.702496,0.699552,0.700937,2.9585,1024,,
+cudnn,clamp,1,3,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,1,3,1920,1080,1,ok,0.193696,0.203072,0.193056,0.195219,10.7054,,,
+halo,reflect101,1,3,1920,1080,1,ok,0.45696,0.459936,0.451744,0.456486,4.53782,3456,,
+cache,reflect101,1,3,1920,1080,1,ok,0.767872,0.768992,0.76672,0.76782,2.70045,1024,,
+cudnn,reflect101,1,3,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,1,3,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,3,7,1920,1080,1,ok,0.644224,0.651808,0.63696,0.643884,3.21876,4224,,
+cache,zero,3,7,1920,1080,1,ok,1.58275,1.58458,1.58061,1.58275,1.31012,1024,,
+cudnn,zero,3,7,1920,1080,1,ok,1.98077,1.98253,1.97878,1.98074,1.04687,,2,
+npp,zero,3,7,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,3,7,1920,1080,1,ok,0.662688,0.67344,0.653952,0.663348,3.12907,4224,,
+cache,clamp,3,7,1920,1080,1,ok,1.70646,1.70717,1.70531,1.70639,1.21514,1024,,
+cudnn,clamp,3,7,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,3,7,1920,1080,1,ok,1.24819,1.24877,1.24726,1.24815,1.66128,,,
+halo,reflect101,3,7,1920,1080,1,ok,0.671392,0.67344,0.670112,0.671424,3.08851,4224,,
+cache,reflect101,3,7,1920,1080,1,ok,1.89261,1.89347,1.892,1.89265,1.09563,1024,,
+cudnn,reflect101,3,7,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,3,7,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,7,15,1920,1080,1,ok,2.10454,2.11456,2.09459,2.10479,0.985297,5760,,
+cache,zero,7,15,1920,1080,1,ok,7.12778,7.15146,7.09968,7.12692,0.290918,1024,,
+cudnn,zero,7,15,1920,1080,1,ok,6.13453,6.13578,6.13274,6.13449,0.338021,,2,
+npp,zero,7,15,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,7,15,1920,1080,1,ok,1.98733,1.98915,1.98496,1.98733,1.04341,5760,,
+cache,clamp,7,15,1920,1080,1,ok,11.5992,11.6017,11.5976,11.5992,0.178771,1024,,
+cudnn,clamp,7,15,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,7,15,1920,1080,1,ok,3.52157,3.52256,3.52067,3.52163,0.588829,,,
+halo,reflect101,7,15,1920,1080,1,ok,2.01606,2.01878,2.01379,2.01619,1.02854,5760,,
+cache,reflect101,7,15,1920,1080,1,ok,11.1017,11.103,11.1007,11.1017,0.186782,1024,,
+cudnn,reflect101,7,15,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,7,15,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,15,31,1920,1080,1,ok,9.5335,9.59421,9.48717,9.53337,0.217507,8832,,
+cache,zero,15,31,1920,1080,1,ok,47.3448,47.5419,47.1668,47.3401,0.0437978,1024,,
+cudnn,zero,15,31,1920,1080,1,ok,23.5479,23.5502,23.5437,23.5474,0.0880589,,2,
+npp,zero,15,31,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,15,31,1920,1080,1,ok,9.19414,9.25245,9.14029,9.19585,0.225535,8832,,
+cache,clamp,15,31,1920,1080,1,ok,48.9917,49.024,48.9395,48.9904,0.0423255,1024,,
+cudnn,clamp,15,31,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,15,31,1920,1080,1,ok,14.3952,14.397,14.3933,14.3952,0.144048,,,
+halo,reflect101,15,31,1920,1080,1,ok,9.16307,9.20256,9.08832,9.16207,0.2263,8832,,
+cache,reflect101,15,31,1920,1080,1,ok,76.6795,76.7532,76.6478,76.686,0.0270424,1024,,
+cudnn,reflect101,15,31,1920,1080,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,15,31,1920,1080,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)

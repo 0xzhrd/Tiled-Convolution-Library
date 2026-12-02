@@ -17,7 +17,7 @@ METRICS = [  # (column, ncu metric name)
 ]
 
 rows = []
-for path in glob.glob("profiles/*_reflect101.ncu-rep"):
+for path in glob.glob("profiles/orin_*.ncu-rep"):
     m = re.search(r"(halo|cache)_r(\d+)_", path)
     out = subprocess.run(["ncu", "--import", path, "--page", "raw", "--csv", "--print-units", "base"],
                          capture_output=True, text=True, check=True).stdout

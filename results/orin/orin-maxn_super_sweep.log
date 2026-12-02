@@ -1,0 +1,151 @@
+done 64x64 batch 1  (2 s elapsed)
+done 64x64 batch 4  (3 s elapsed)
+done 64x64 batch 8  (6 s elapsed)
+done 128x128 batch 1  (8 s elapsed)
+done 128x128 batch 4  (11 s elapsed)
+done 128x128 batch 8  (17 s elapsed)
+done 256x256 batch 1  (21 s elapsed)
+done 256x256 batch 4  (31 s elapsed)
+done 256x256 batch 8  (50 s elapsed)
+done 320x240 batch 1  (54 s elapsed)
+done 320x240 batch 4  (65 s elapsed)
+done 320x240 batch 8  (86 s elapsed)
+done 512x512 batch 1  (98 s elapsed)
+done 512x512 batch 4  (137 s elapsed)
+done 512x512 batch 8  (208 s elapsed)
+done 640x480 batch 1  (223 s elapsed)
+done 640x480 batch 4  (268 s elapsed)
+done 640x480 batch 8  (351 s elapsed)
+done 800x600 batch 1  (369 s elapsed)
+done 800x600 batch 4  (434 s elapsed)
+done 800x600 batch 8  (559 s elapsed)
+done 960x540 batch 1  (578 s elapsed)
+done 960x540 batch 4  (648 s elapsed)
+done 960x540 batch 8  (784 s elapsed)
+done 1024x1024 batch 1  (831 s elapsed)
+done 1024x1024 batch 4  (981 s elapsed)
+done 1024x1024 batch 8  (1264 s elapsed)
+done 1280x720 batch 1  (1304 s elapsed)
+done 1280x720 batch 4  (1437 s elapsed)
+done 1280x720 batch 8  (1685 s elapsed)
+done 1600x900 batch 1  (1735 s elapsed)
+done 1600x900 batch 4  (1928 s elapsed)
+done 1600x900 batch 8  (2302 s elapsed)
+done 1920x1080 batch 1  (2393 s elapsed)
+done 1920x1080 batch 4  (2691 s elapsed)
+done 1920x1080 batch 8  (3249 s elapsed)
+done 2048x2048 batch 1  (3432 s elapsed)
+done 2048x2048 batch 4  (4032 s elapsed)
+done 2048x2048 batch 8  (5157 s elapsed)
+done 2560x1440 batch 1  (5317 s elapsed)
+done 2560x1440 batch 4  (5844 s elapsed)
+done 2560x1440 batch 8  (6836 s elapsed)
+done 3200x1800 batch 1  (7087 s elapsed)
+done 3200x1800 batch 4  (7912 s elapsed)
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+done 3200x1800 batch 8  (9463 s elapsed)
+done 3840x2160 batch 1  (9825 s elapsed)
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+done 3840x2160 batch 4  (10767 s elapsed)
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+done 3840x2160 batch 8  (12904 s elapsed)
+wrote results/orin-maxn_super.csv

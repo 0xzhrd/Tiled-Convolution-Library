@@ -1,0 +1,3 @@
+done 1920x1080 batch 1  (91 s elapsed)
+done 3840x2160 batch 1  (453 s elapsed)
+wrote results/orin-25w_subset.csv

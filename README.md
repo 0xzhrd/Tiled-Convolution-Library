@@ -2,13 +2,33 @@
 
 Header-only CUDA library for 2D convolution (correlation) with arbitrary, user-supplied filter banks. Auditable, dependency-free, and built as one fat binary for Jetson Orin (sm_87), Ada (sm_89) and Hopper (sm_90). Two tiling strategies from PMPP Chapter 7 (halo-cell tiles and cache-based tiles), benchmarked against cuDNN, NPP and OpenCV-CUDA.
 
-<!-- TO FILL after the Orin sweep: the Orin heatmap, then one sentence reading it. -->
+<!-- TO FILL: the 4060 and Orin Reflect101 ratio heatmaps side by side, one sentence under each. -->
 
-**Status:** correctness verified on an RTX 4060 Laptop GPU (all six test suites pass, sanitizers
-clean, injected faults detected). The full benchmark sweep and Nsight Compute profiling are done
-on the 4060: the halo variant is faster than the cache variant everywhere measured, the reasons
-are identified (see [Results](#results-rtx-4060-laptop-wsl2)), and the selector now always picks
-halo on this GPU. The Jetson Orin run is still to do.
+**Status:** correctness verified on an RTX 4060 Laptop GPU and on a Jetson Orin NX 16 GB, the
+deployment target (all six test suites pass, sanitizers clean on both; injected faults detected).
+Full benchmark sweeps and Nsight Compute profiles are done on both GPUs: the halo variant is
+faster than the cache variant in every cell on both, the reasons are measured, and the selector
+always picks halo. Still to do: the deployment power mode and real-footage tests on the Orin.
+
+## Results at a glance
+
+| | RTX 4060 Laptop (WSL2) | Jetson Orin NX 16 GB (MAXN_SUPER) |
+|---|---|---|
+| Halo, ms per 1080p frame: 3×3 / 7×7 / 15×15 / 31×31 (Clamp, batch 1) | 0.055 / 0.133 / 0.608 / 3.34 | **0.462 / 0.663 / 1.99 / 9.19** |
+| Cache faster than halo | 0 of 2160 cells | **0 of 2160 cells** |
+| Halo over cache, Reflect101, median | 3.38× | **5.08×** |
+| cuDNN time ÷ halo time, median; cuDNN faster | 2.19; 0 cells | **2.50; 0 cells** |
+| NPP vs halo at 3×3 and 5×5 (Clamp) | NPP 1.4–1.5× faster | **NPP 2.0–2.2× faster** |
+| NPP vs halo from 7×7 up (Clamp) | halo ~2× faster | **halo 1.5–1.9× faster** |
+| What limits halo, large filters | shared-load instruction queue (MIO) | constant-cache misses on the coefficients |
+| What limits halo, small filters | not profiled | global-load latency in the tile load |
+
+- **No crossover on either GPU:** the cache variant never wins, and loses by more on the Orin.
+- **On the Orin, use NPP for 3×3 and 5×5 Clamp filters and halo for everything else.**
+- **Register tiling is the next optimisation:** it addresses all three measured halo limits.
+- Frame budget with real filters on real footage: to be measured (`tools/filter_demo.cu`).
+
+Details: [`docs/crossover.md`](docs/crossover.md) (4060: sections 3–6; Orin: section 10).
 
 ## Purpose
 
@@ -54,7 +74,7 @@ Every result is checked, not assumed. A host reference (`reference.hpp`) compute
 ### Verification status
 
 All six suites pass on an **RTX 4060 Laptop GPU** (sm_89, CUDA 12.8, driver 13.2, WSL2). `compute-sanitizer` (memcheck, synccheck, racecheck) reports no errors on `test_correctness`.
-**Jetson Orin: not yet run.**
+All six suites also pass on a **Jetson Orin NX 16 GB** (sm_87, CUDA 12.6, L4T R36.4.7), and `compute-sanitizer` memcheck, racecheck and synccheck report no errors there (on Jetson, run it with `sudo`). Both kernels compile to identical register counts on sm_87 and sm_89.
 
 The tests were also checked by deliberately breaking the code and confirming they fail:
 
@@ -100,9 +120,9 @@ Times are at the profiler's fixed base clocks, so they are slower than the bench
 1. **The cache variant executes about 6× as many instructions per tap.** For large filters, halo needs about 3.6 instructions per tap (a shared-memory load and a fused multiply-add). Cache needs about 21–24: deciding whether the neighbour is in the tile, computing its address, applying the border rule, loading and selecting. Memory is not the problem: cache's L1 hit rate is 75–99%, so the L1 does serve its halo reads, as PMPP §7.5 assumes. The per-tap bookkeeping is what costs. This is also why the border mode matters for cache and not for halo.
 2. **Register pressure causes occupancy cliffs.** The compiler gives the cache kernel 93 registers at R=11 and 172 at R=15 (`cuobjdump`, no spills), which allows only 2 and 1 blocks per SM. Measured occupancy falls to 33% and 16%. From R=14 to R=15, cache's work grows 1.28× but its time grows 1.91×: this is the jump at 31×31, and R=11 is the bump at 23×23. On sm_90 the same R=15 kernel compiles to 80 registers, so this is a code-generation effect, not inherent to the algorithm.
 3. **The 7×7 "dip" is the cache kernel being unusually slow at 5×5.** At R=2 cache has 62.6% branch efficiency (about 100% at every other radius) and executes more instructions than at R=3, most likely because the compiler kept divergent branches there.
-4. **Halo runs at the limit of shared-memory throughput.** Its SM and memory throughput both read 99.3% at large R, identical values that point to the shared-memory pipe as the bottleneck. Its bank conflicts are negligible (about 0.6% of shared loads).
+4. **Halo is limited by the shared-memory instruction path.** At R=15 its top stall is MIO throttle (15.3 cycles per issued instruction): the queue that feeds shared-memory load instructions is full. The shared-memory *data* pipe is only at 49.5%, so the limit is the number of shared-load instructions, not the bytes. Bank conflicts are negligible (about 0.6% of shared loads).
 
-Neither kernel is limited by DRAM bandwidth. Halo is limited by on-chip shared memory; cache by instruction count and, at R=11 and R=15, by occupancy.
+Neither kernel is limited by DRAM bandwidth. Halo is limited by the rate of shared-memory load instructions; cache by instruction count and, at R=11 and R=15, by occupancy.
 
 **Decision:** `SelectorConfig::cache_max_radius` defaults to `-1` (always halo). The cache variant remains available through `Variant::Cache`.
 
@@ -228,11 +248,13 @@ docker/               reproducible build
 
 ## Roadmap
 
-- Jetson Orin NX: full sweep at MAXN and at the deployment power mode, the same profiles, and the selector threshold for sm_87 (the cache kernel's register counts are the same on sm_87 as on sm_89).
-- Halo register tiling: each thread computes 2–4 adjacent outputs, cutting shared-memory loads per multiply-add, since shared-memory throughput is halo's measured limit.
+- Jetson Orin NX: the deployment power mode (25 W, 15 W) and real-footage frame budget (`filter_demo`).
+- Halo register tiling: each thread computes 2–4 adjacent outputs, cutting shared-load instructions and constant-coefficient reads per multiply-add, with wider tiles for a fuller tile load (the measured limits on both GPUs).
 - Cache variant: `__launch_bounds__` to separate the occupancy cost from the instruction cost, and an interior/edge split so interior blocks skip per-tap border checks.
 - Region-of-interest windows (compute a search box, not the whole frame).
 - Multi-filter launches: load a tile once, apply N filters (structure tensor, LoG scales).
 - Separable fast path for Gaussian, Scharr and box filters.
 - Hopper TMA + warp-specialised variant (sm_90 only, kept out of the deployable build).
+
+## Licence
 

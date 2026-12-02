@@ -1,0 +1,367 @@
+# tiled convolution benchmark, 2026-12-01T01:43:35
+# label: orin-maxn_super
+# device: Orin sm_87, 8 SMs
+# cuda runtime 12060, driver 12060, cudnn 92000, npp 12.3.1
+# warmup 5, iters 50, tile 16x16, input fp32
+# SUBSET of the grid, not a full sweep: --sizes 3840x2160
+runner,border,radius,ksize,width,height,batch,status,median_ms,p99_ms,min_ms,mean_ms,gpix_per_s,smem_bytes,cudnn_algo,detail
+halo,zero,1,3,3840,2160,1,ok,1.78419,1.78858,1.7712,1.78414,4.64883,3456,,
+cache,zero,1,3,3840,2160,1,ok,2.15635,2.16022,2.14931,2.15605,3.8465,1024,,
+cudnn,zero,1,3,3840,2160,1,ok,2.33504,2.34109,2.32458,2.33459,3.55214,,2,
+npp,zero,1,3,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,1,3,3840,2160,1,ok,1.82714,1.84269,1.8088,1.82689,4.53956,3456,,
+cache,clamp,1,3,3840,2160,1,ok,2.78138,2.78464,2.7793,2.78163,2.98212,1024,,
+cudnn,clamp,1,3,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,1,3,3840,2160,1,ok,0.789248,0.790944,0.787776,0.789265,10.5092,,,
+halo,reflect101,1,3,3840,2160,1,ok,1.80288,1.82122,1.7871,1.8038,4.60064,3456,,
+cache,reflect101,1,3,3840,2160,1,ok,3.04611,3.0488,3.04282,3.04632,2.72295,1024,,
+cudnn,reflect101,1,3,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,1,3,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,2,5,3840,2160,1,ok,2.15786,2.16499,2.11629,2.155,3.84382,3840,,
+cache,zero,2,5,3840,2160,1,ok,3.76944,3.77299,3.76621,3.76931,2.20043,1024,,
+cudnn,zero,2,5,3840,2160,1,ok,4.63056,4.63907,4.62189,4.63055,1.79123,,2,
+npp,zero,2,5,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,2,5,3840,2160,1,ok,2.2264,2.2423,2.19478,2.22475,3.72548,3840,,
+cache,clamp,2,5,3840,2160,1,ok,4.16573,4.18054,4.16013,4.16627,1.9911,1024,,
+cudnn,clamp,2,5,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,2,5,3840,2160,1,ok,1.0641,1.06605,1.06237,1.06422,7.79479,,,
+halo,reflect101,2,5,3840,2160,1,ok,2.12874,2.13568,2.12048,2.12876,3.8964,3840,,
+cache,reflect101,2,5,3840,2160,1,ok,7.2553,7.25648,7.25418,7.25531,1.14322,1024,,
+cudnn,reflect101,2,5,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,2,5,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,3,7,3840,2160,1,ok,2.54819,2.56275,2.5383,2.54799,3.25501,4224,,
+cache,zero,3,7,3840,2160,1,ok,6.30586,6.31216,6.30109,6.30584,1.31535,1024,,
+cudnn,zero,3,7,3840,2160,1,ok,7.79786,7.85734,7.64643,7.79142,1.06368,,0,
+npp,zero,3,7,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,3,7,3840,2160,1,ok,2.62566,2.63754,2.60934,2.62503,3.15897,4224,,
+cache,clamp,3,7,3840,2160,1,ok,6.79859,6.80112,6.79581,6.79854,1.22002,1024,,
+cudnn,clamp,3,7,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,3,7,3840,2160,1,ok,4.96746,4.96845,4.96627,4.96745,1.66975,,,
+halo,reflect101,3,7,3840,2160,1,ok,2.6584,2.66173,2.65539,2.65835,3.12007,4224,,
+cache,reflect101,3,7,3840,2160,1,ok,7.54102,7.54202,7.53997,7.54113,1.0999,1024,,
+cudnn,reflect101,3,7,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,3,7,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,4,9,3840,2160,1,ok,3.48938,3.50064,3.48112,3.48968,2.37704,4608,,
+cache,zero,4,9,3840,2160,1,ok,10.0137,10.0168,10.0112,10.0137,0.828306,1024,,
+cudnn,zero,4,9,3840,2160,1,ok,10.4278,10.4306,10.4253,10.4278,0.795412,,2,
+npp,zero,4,9,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,4,9,3840,2160,1,ok,3.62378,3.62858,3.61706,3.62374,2.28888,4608,,
+cache,clamp,4,9,3840,2160,1,ok,11.1924,11.1937,11.1908,11.1924,0.741077,1024,,
+cudnn,clamp,4,9,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,4,9,3840,2160,1,ok,5.82362,5.82483,5.82205,5.8237,1.42427,,,
+halo,reflect101,4,9,3840,2160,1,ok,3.68848,3.69114,3.68605,3.68874,2.24873,4608,,
+cache,reflect101,4,9,3840,2160,1,ok,16.7839,16.7854,16.7828,16.784,0.494187,1024,,
+cudnn,reflect101,4,9,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,4,9,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,5,11,3840,2160,1,ok,4.52806,4.52947,4.52589,4.52805,1.83178,4992,,
+cache,zero,5,11,3840,2160,1,ok,14.614,14.6175,14.6112,14.6143,0.567563,1024,,
+cudnn,zero,5,11,3840,2160,1,ok,14.9045,14.9097,14.8969,14.9045,0.556501,,2,
+npp,zero,5,11,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,5,11,3840,2160,1,ok,4.77117,4.77216,4.77027,4.77118,1.73844,4992,,
+cache,clamp,5,11,3840,2160,1,ok,24.4156,24.4188,24.4136,24.4155,0.339717,1024,,
+cudnn,clamp,5,11,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,5,11,3840,2160,1,ok,8.19075,8.19229,8.18896,8.19078,1.01265,,,
+halo,reflect101,5,11,3840,2160,1,ok,4.88294,4.884,4.88214,4.88296,1.69865,4992,,
+cache,reflect101,5,11,3840,2160,1,ok,24.926,24.9286,24.9231,24.926,0.33276,1024,,
+cudnn,reflect101,5,11,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,5,11,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,6,13,3840,2160,1,ok,5.92422,5.92592,5.92314,5.92424,1.40008,5376,,
+cache,zero,6,13,3840,2160,1,ok,20.0474,20.0512,20.0425,20.0473,0.41374,1024,,
+cudnn,zero,6,13,3840,2160,1,ok,18.8209,18.8273,18.7969,18.8201,0.440702,,2,
+npp,zero,6,13,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,6,13,3840,2160,1,ok,6.35104,6.35242,6.34934,6.35102,1.30599,5376,,
+cache,clamp,6,13,3840,2160,1,ok,33.6327,33.6362,33.6295,33.633,0.246617,1024,,
+cudnn,clamp,6,13,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,6,13,3840,2160,1,ok,10.6907,10.694,10.688,10.6908,0.775853,,,
+halo,reflect101,6,13,3840,2160,1,ok,6.50778,6.50912,6.50701,6.50781,1.27454,5376,,
+cache,reflect101,6,13,3840,2160,1,ok,33.174,33.1779,33.1711,33.1741,0.250027,1024,,
+cudnn,reflect101,6,13,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,6,13,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,7,15,3840,2160,1,ok,8.36029,8.37235,8.34493,8.35971,0.992119,5760,,
+cache,zero,7,15,3840,2160,1,ok,28.3239,28.3862,28.2799,28.3277,0.292841,1024,,
+cudnn,zero,7,15,3840,2160,1,ok,24.6239,24.6291,24.6167,24.6239,0.336843,,2,
+npp,zero,7,15,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,7,15,3840,2160,1,ok,7.87984,7.8809,7.8784,7.87983,1.05261,5760,,
+cache,clamp,7,15,3840,2160,1,ok,46.3386,46.3425,46.3347,46.3386,0.178996,1024,,
+cudnn,clamp,7,15,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,7,15,3840,2160,1,ok,14.0485,14.0525,14.0466,14.0489,0.590411,,,
+halo,reflect101,7,15,3840,2160,1,ok,7.99398,7.99517,7.99264,7.99406,1.03758,5760,,
+cache,reflect101,7,15,3840,2160,1,ok,44.3565,44.3604,44.3536,44.3566,0.186994,1024,,
+cudnn,reflect101,7,15,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,7,15,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,8,17,3840,2160,1,ok,11.2401,11.2672,11.2168,11.2409,0.737928,6144,,
+cache,zero,8,17,3840,2160,1,ok,41.4275,41.5368,41.3262,41.428,0.200215,1024,,
+cudnn,zero,8,17,3840,2160,1,ok,29.886,29.8986,29.8802,29.8872,0.277534,,2,
+npp,zero,8,17,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,8,17,3840,2160,1,ok,10.6427,10.6637,10.6214,10.643,0.779352,6144,,
+cache,clamp,8,17,3840,2160,1,ok,57.846,57.8514,57.8395,57.846,0.143388,1024,,
+cudnn,clamp,8,17,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,8,17,3840,2160,1,ok,17.6861,17.6875,17.6843,17.6859,0.468978,,,
+halo,reflect101,8,17,3840,2160,1,ok,10.1473,10.1856,10.1123,10.1488,0.817397,6144,,
+cache,reflect101,8,17,3840,2160,1,ok,56.1503,56.1625,56.1378,56.1499,0.147718,1024,,
+cudnn,reflect101,8,17,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,8,17,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,9,19,3840,2160,1,ok,14.3046,14.3297,14.2801,14.3046,0.579841,6528,,
+cache,zero,9,19,3840,2160,1,ok,58.0853,58.2018,57.9188,58.0813,0.142797,1024,,
+cudnn,zero,9,19,3840,2160,1,ok,39.4873,39.5128,39.2511,39.4586,0.210052,,2,
+npp,zero,9,19,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,9,19,3840,2160,1,ok,13.6084,13.6527,13.5714,13.6079,0.609508,6528,,
+cache,clamp,9,19,3840,2160,1,ok,73.9451,73.979,73.9224,73.947,0.11217,1024,,
+cudnn,clamp,9,19,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,9,19,3840,2160,1,ok,21.9838,21.986,21.9816,21.9837,0.377296,,,
+halo,reflect101,9,19,3840,2160,1,ok,13.0247,13.074,12.9689,13.0246,0.636821,6528,,
+cache,reflect101,9,19,3840,2160,1,ok,71.3797,71.4009,71.3613,71.3821,0.116201,1024,,
+cudnn,reflect101,9,19,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,9,19,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,10,21,3840,2160,1,ok,17.711,17.7519,17.6899,17.7119,0.468319,6912,,
+cache,zero,10,21,3840,2160,1,ok,76.9716,77.1647,76.7214,76.9642,0.107759,1024,,
+cudnn,zero,10,21,3840,2160,1,ok,45.634,46.4407,45.4142,45.888,0.181759,,2,
+npp,zero,10,21,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,10,21,3840,2160,1,ok,17.0912,17.1288,17.0302,17.0881,0.485302,6912,,
+cache,clamp,10,21,3840,2160,1,ok,88.693,88.6997,88.6839,88.6929,0.0935181,1024,,
+cudnn,clamp,10,21,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,10,21,3840,2160,1,ok,26.6832,26.6857,26.6802,26.683,0.310847,,,
+halo,reflect101,10,21,3840,2160,1,ok,16.6743,16.7141,16.6197,16.6685,0.497435,6912,,
+cache,reflect101,10,21,3840,2160,1,ok,85.7444,85.7523,85.7383,85.7446,0.096734,1024,,
+cudnn,reflect101,10,21,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,10,21,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,11,23,3840,2160,1,ok,21.5433,21.5923,21.4896,21.5452,0.38501,7296,,
+cache,zero,11,23,3840,2160,1,ok,100.949,101.154,100.63,100.94,0.0821639,1024,,
+cudnn,zero,11,23,3840,2160,1,ok,55.5366,55.7472,54.4015,55.264,0.14935,,2,
+npp,zero,11,23,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,11,23,3840,2160,1,ok,20.329,20.4024,20.269,20.3259,0.408008,7296,,
+cache,clamp,11,23,3840,2160,1,ok,106.977,106.989,106.969,106.978,0.0775343,1024,,
+cudnn,clamp,11,23,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,11,23,3840,2160,1,ok,31.94,31.9427,31.9377,31.9399,0.259687,,,
+halo,reflect101,11,23,3840,2160,1,ok,19.9364,20.0043,19.8761,19.9318,0.416043,7296,,
+cache,reflect101,11,23,3840,2160,1,ok,115.263,115.589,114.956,115.241,0.0719606,1024,,
+cudnn,reflect101,11,23,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,11,23,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,12,25,3840,2160,1,ok,25.5224,25.5904,25.4727,25.525,0.324985,7680,,
+cache,zero,12,25,3840,2160,1,ok,124.425,124.596,124.259,124.422,0.066662,1024,,
+cudnn,zero,12,25,3840,2160,1,ok,62.1643,62.3401,61.4264,62.113,0.133427,,2,
+npp,zero,12,25,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,12,25,3840,2160,1,ok,24.6809,24.731,24.6185,24.6807,0.336065,7680,,
+cache,clamp,12,25,3840,2160,1,ok,125.982,126.042,125.882,125.98,0.0658381,1024,,
+cudnn,clamp,12,25,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,12,25,3840,2160,1,ok,37.5583,37.5623,37.5551,37.5583,0.22084,,,
+halo,reflect101,12,25,3840,2160,1,ok,24.3397,24.3854,24.2812,24.3375,0.340776,7680,,
+cache,reflect101,12,25,3840,2160,1,ok,125.197,125.247,125.102,125.183,0.066251,1024,,
+cudnn,reflect101,12,25,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,12,25,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,13,27,3840,2160,1,ok,29.8069,29.8793,29.7172,29.806,0.278271,8064,,
+cache,zero,13,27,3840,2160,1,ok,143.698,143.926,143.462,143.711,0.057721,1024,,
+cudnn,zero,13,27,3840,2160,1,ok,73.5112,73.6494,72.7066,73.4,0.112832,,2,
+npp,zero,13,27,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,13,27,3840,2160,1,ok,29.0602,29.1292,28.9425,29.0545,0.285422,8064,,
+cache,clamp,13,27,3840,2160,1,ok,151.792,152.043,151.516,151.783,0.054643,1024,,
+cudnn,clamp,13,27,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,13,27,3840,2160,1,ok,43.7444,43.7484,43.7403,43.7444,0.18961,,,
+halo,reflect101,13,27,3840,2160,1,ok,28.6536,28.7072,28.556,28.6453,0.289471,8064,,
+cache,reflect101,13,27,3840,2160,1,ok,141.927,141.987,141.864,141.929,0.0584413,1024,,
+cudnn,reflect101,13,27,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,13,27,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,14,29,3840,2160,1,ok,33.8921,33.9692,33.8472,33.893,0.244729,8448,,
+cache,zero,14,29,3840,2160,1,ok,166.524,166.763,166.23,166.512,0.0498092,1024,,
+cudnn,zero,14,29,3840,2160,1,ok,83.0806,83.8853,82.5303,83.1339,0.0998356,,2,
+npp,zero,14,29,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,14,29,3840,2160,1,ok,32.2931,32.4003,32.2354,32.3027,0.256847,8448,,
+cache,clamp,14,29,3840,2160,1,ok,167.701,167.78,167.524,167.695,0.0494595,1024,,
+cudnn,clamp,14,29,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,14,29,3840,2160,1,ok,50.4051,50.4092,50.4006,50.4049,0.164555,,,
+halo,reflect101,14,29,3840,2160,1,ok,32.1019,32.2471,32.0298,32.1064,0.258378,8448,,
+cache,reflect101,14,29,3840,2160,1,ok,165.163,165.237,165.129,165.171,0.0502194,1024,,
+cudnn,reflect101,14,29,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,14,29,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,15,31,3840,2160,1,ok,37.886,37.943,37.8123,37.8877,0.218931,8832,,
+cache,zero,15,31,3840,2160,1,ok,191.195,191.545,190.846,191.164,0.043382,1024,,
+cudnn,zero,15,31,3840,2160,1,ok,94.5343,94.6423,94.2969,94.5216,0.0877396,,2,
+npp,zero,15,31,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,15,31,3840,2160,1,ok,36.542,36.6129,36.4561,36.5398,0.226982,8832,,
+cache,clamp,15,31,3840,2160,1,ok,195.933,196.146,195.714,195.92,0.0423328,1024,,
+cudnn,clamp,15,31,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,15,31,3840,2160,1,ok,57.5123,57.5172,57.5081,57.5122,0.14422,,,
+halo,reflect101,15,31,3840,2160,1,ok,36.3821,36.4666,36.279,36.3844,0.22798,8832,,
+cache,reflect101,15,31,3840,2160,1,ok,305.443,305.737,305.335,305.448,0.0271553,1024,,
+cudnn,reflect101,15,31,3840,2160,1,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,15,31,3840,2160,1,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,1,3,3840,2160,4,ok,7.12854,7.14406,7.11184,7.12755,4.65419,3456,,
+cache,zero,1,3,3840,2160,4,ok,8.60272,8.61533,8.59296,8.6024,3.85664,1024,,
+cudnn,zero,1,3,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,1,3,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,1,3,3840,2160,4,ok,7.20534,7.2257,7.17866,7.20524,4.60458,3456,,
+cache,clamp,1,3,3840,2160,4,ok,11.0234,11.0306,11.0198,11.0237,3.00975,1024,,
+cudnn,clamp,1,3,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,1,3,3840,2160,4,ok,3.15741,3.16211,3.15437,3.15741,10.5079,,,
+halo,reflect101,1,3,3840,2160,4,ok,7.21821,7.24429,7.17869,7.2183,4.59638,3456,,
+cache,reflect101,1,3,3840,2160,4,ok,12.1626,12.1679,12.1552,12.1628,2.72784,1024,,
+cudnn,reflect101,1,3,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,1,3,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,2,5,3840,2160,4,ok,8.6135,8.64266,8.57466,8.61377,3.85181,3840,,
+cache,zero,2,5,3840,2160,4,ok,15.0475,15.0586,15.0382,15.0478,2.20486,1024,,
+cudnn,zero,2,5,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,2,5,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,2,5,3840,2160,4,ok,8.75194,8.8215,8.53642,8.74498,3.79089,3840,,
+cache,clamp,2,5,3840,2160,4,ok,16.6475,16.6575,16.636,16.6464,1.99295,1024,,
+cudnn,clamp,2,5,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,2,5,3840,2160,4,ok,4.25734,4.26269,4.25136,4.25741,7.79303,,,
+halo,reflect101,2,5,3840,2160,4,ok,8.48349,8.49875,8.46733,8.48311,3.91084,3840,,
+cache,reflect101,2,5,3840,2160,4,ok,28.996,28.999,28.9924,28.996,1.14421,1024,,
+cudnn,reflect101,2,5,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,2,5,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,3,7,3840,2160,4,ok,10.1758,10.2072,10.148,10.178,3.26044,4224,,
+cache,zero,3,7,3840,2160,4,ok,25.1971,25.2078,25.1828,25.197,1.31672,1024,,
+cudnn,zero,3,7,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,3,7,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,3,7,3840,2160,4,ok,10.4998,10.5222,10.4722,10.4993,3.15984,4224,,
+cache,clamp,3,7,3840,2160,4,ok,27.1722,27.1754,27.1693,27.1723,1.22101,1024,,
+cudnn,clamp,3,7,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,3,7,3840,2160,4,ok,19.868,19.871,19.866,19.8681,1.6699,,,
+halo,reflect101,3,7,3840,2160,4,ok,10.6086,10.6143,10.6032,10.6088,3.12742,4224,,
+cache,reflect101,3,7,3840,2160,4,ok,30.1397,30.1423,30.1362,30.1396,1.10079,1024,,
+cudnn,reflect101,3,7,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,3,7,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,4,9,3840,2160,4,ok,13.9401,13.9604,13.9182,13.9398,2.38001,4608,,
+cache,zero,4,9,3840,2160,4,ok,40.0268,40.0355,40.0191,40.0279,0.828886,1024,,
+cudnn,zero,4,9,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,4,9,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,4,9,3840,2160,4,ok,14.475,14.503,14.4566,14.4757,2.29207,4608,,
+cache,clamp,4,9,3840,2160,4,ok,44.7468,44.7498,44.744,44.747,0.741452,1024,,
+cudnn,clamp,4,9,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,4,9,3840,2160,4,ok,23.2922,23.295,23.2903,23.2923,1.42441,,,
+halo,reflect101,4,9,3840,2160,4,ok,14.7294,14.735,14.7241,14.7295,2.25248,4608,,
+cache,reflect101,4,9,3840,2160,4,ok,67.1098,67.115,67.1064,67.11,0.494378,1024,,
+cudnn,reflect101,4,9,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,4,9,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,5,11,3840,2160,4,ok,18.0843,18.0874,18.081,18.0842,1.83461,4992,,
+cache,zero,5,11,3840,2160,4,ok,58.4268,58.4339,58.4213,58.4268,0.567849,1024,,
+cudnn,zero,5,11,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,5,11,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,5,11,3840,2160,4,ok,19.0567,19.0587,19.055,19.0567,1.741,4992,,
+cache,clamp,5,11,3840,2160,4,ok,97.6469,97.6555,97.6337,97.6463,0.339771,1024,,
+cudnn,clamp,5,11,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,5,11,3840,2160,4,ok,32.7595,32.7637,32.7553,32.7594,1.01276,,,
+halo,reflect101,5,11,3840,2160,4,ok,19.5035,19.5051,19.5015,19.5034,1.70111,4992,,
+cache,reflect101,5,11,3840,2160,4,ok,99.6755,99.681,99.6695,99.6756,0.332856,1024,,
+cudnn,reflect101,5,11,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,5,11,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,6,13,3840,2160,4,ok,23.667,23.669,23.6646,23.6669,1.40185,5376,,
+cache,zero,6,13,3840,2160,4,ok,80.1669,80.1802,80.158,80.1671,0.413857,1024,,
+cudnn,zero,6,13,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,6,13,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,6,13,3840,2160,4,ok,25.3715,25.3742,25.3694,25.3717,1.30767,5376,,
+cache,clamp,6,13,3840,2160,4,ok,134.499,134.51,134.492,134.499,0.246675,1024,,
+cudnn,clamp,6,13,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,6,13,3840,2160,4,ok,42.7619,42.7705,42.7549,42.7621,0.775869,,,
+halo,reflect101,6,13,3840,2160,4,ok,26.0015,26.0043,25.9988,26.0015,1.27599,5376,,
+cache,reflect101,6,13,3840,2160,4,ok,132.664,132.675,132.652,132.664,0.250087,1024,,
+cudnn,reflect101,6,13,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,6,13,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,7,15,3840,2160,4,ok,33.4306,33.4655,33.4043,33.4335,0.992433,5760,,
+cache,zero,7,15,3840,2160,4,ok,113.295,113.404,113.194,113.305,0.292841,1024,,
+cudnn,zero,7,15,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,7,15,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,7,15,3840,2160,4,ok,31.4886,31.4909,31.4861,31.4884,1.05364,5760,,
+cache,clamp,7,15,3840,2160,4,ok,185.331,185.345,185.314,185.332,0.179018,1024,,
+cudnn,clamp,7,15,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,7,15,3840,2160,4,ok,56.1963,56.2044,56.1892,56.1962,0.590388,,,
+halo,reflect101,7,15,3840,2160,4,ok,31.9478,31.9501,31.9453,31.9478,1.03849,5760,,
+cache,reflect101,7,15,3840,2160,4,ok,177.399,177.411,177.386,177.399,0.187022,1024,,
+cudnn,reflect101,7,15,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,7,15,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,8,17,3840,2160,4,ok,44.9337,44.9992,44.8798,44.9378,0.738368,6144,,
+cache,zero,8,17,3840,2160,4,ok,165.685,165.839,165.443,165.68,0.200245,1024,,
+cudnn,zero,8,17,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,8,17,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,8,17,3840,2160,4,ok,42.5491,42.5966,42.4967,42.5506,0.779748,6144,,
+cache,clamp,8,17,3840,2160,4,ok,231.354,231.374,231.33,231.353,0.143406,1024,,
+cudnn,clamp,8,17,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,8,17,3840,2160,4,ok,70.7393,70.7443,70.7342,70.7392,0.469012,,,
+halo,reflect101,8,17,3840,2160,4,ok,40.5505,40.6175,40.499,40.5513,0.81818,6144,,
+cache,reflect101,8,17,3840,2160,4,ok,224.633,224.657,224.592,224.633,0.147697,1024,,
+cudnn,reflect101,8,17,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,8,17,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,9,19,3840,2160,4,ok,57.2086,57.2803,57.1402,57.2124,0.579941,6528,,
+cache,zero,9,19,3840,2160,4,ok,232.419,232.708,232.139,232.414,0.142749,1024,,
+cudnn,zero,9,19,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,9,19,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,9,19,3840,2160,4,ok,54.406,54.4767,54.3188,54.4102,0.609816,6528,,
+cache,clamp,9,19,3840,2160,4,ok,295.904,295.927,295.863,295.9,0.112123,1024,,
+cudnn,clamp,9,19,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,9,19,3840,2160,4,ok,87.9363,87.9456,87.9316,87.9365,0.377291,,,
+halo,reflect101,9,19,3840,2160,4,ok,52.0637,52.1597,51.9341,52.0635,0.63725,6528,,
+cache,reflect101,9,19,3840,2160,4,ok,285.564,285.605,285.52,285.564,0.116183,1024,,
+cudnn,reflect101,9,19,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,9,19,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,10,21,3840,2160,4,ok,70.8245,70.9081,70.7779,70.8302,0.468448,6912,,
+cache,zero,10,21,3840,2160,4,ok,307.963,308.354,307.469,307.935,0.107732,1024,,
+cudnn,zero,10,21,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,10,21,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,10,21,3840,2160,4,ok,68.3041,68.3837,68.227,68.3068,0.485734,6912,,
+cache,clamp,10,21,3840,2160,4,ok,354.694,354.723,354.668,354.695,0.0935387,1024,,
+cudnn,clamp,10,21,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,10,21,3840,2160,4,ok,106.733,106.741,106.725,106.734,0.310846,,,
+halo,reflect101,10,21,3840,2160,4,ok,66.6384,66.738,66.5219,66.6423,0.497875,6912,,
+cache,reflect101,10,21,3840,2160,4,ok,342.899,342.93,342.872,342.899,0.0967563,1024,,
+cudnn,reflect101,10,21,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,10,21,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,11,23,3840,2160,4,ok,86.1427,86.236,86.0506,86.1376,0.385147,7296,,
+cache,zero,11,23,3840,2160,4,ok,403.855,404.32,403.356,403.852,0.0821522,1024,,
+cudnn,zero,11,23,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,11,23,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,11,23,3840,2160,4,ok,81.2672,81.3675,81.1158,81.2606,0.408253,7296,,
+cache,clamp,11,23,3840,2160,4,ok,427.787,427.813,427.751,427.785,0.0775564,1024,,
+cudnn,clamp,11,23,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,11,23,3840,2160,4,ok,127.748,127.76,127.738,127.748,0.259711,,,
+halo,reflect101,11,23,3840,2160,4,ok,79.6678,79.7509,79.539,79.6642,0.416449,7296,,
+cache,reflect101,11,23,3840,2160,4,ok,461.68,462.369,461.431,461.739,0.0718627,1024,,
+cudnn,reflect101,11,23,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,11,23,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,12,25,3840,2160,4,ok,102.058,102.166,101.923,102.06,0.325086,7680,,
+cache,zero,12,25,3840,2160,4,ok,497.727,498.034,497.433,497.722,0.0666583,1024,,
+cudnn,zero,12,25,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,12,25,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,12,25,3840,2160,4,ok,98.6655,98.8104,98.5434,98.6629,0.336263,7680,,
+cache,clamp,12,25,3840,2160,4,ok,503.769,503.847,503.684,503.765,0.0658587,1024,,
+cudnn,clamp,12,25,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,12,25,3840,2160,4,ok,150.219,150.226,150.207,150.218,0.220862,,,
+halo,reflect101,12,25,3840,2160,4,ok,97.3364,97.4756,97.1973,97.3318,0.340855,7680,,
+cache,reflect101,12,25,3840,2160,4,ok,499.237,499.543,499.121,499.263,0.0664566,1024,,
+cudnn,reflect101,12,25,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,12,25,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,13,27,3840,2160,4,ok,119.173,119.291,119.047,119.171,0.278398,8064,,
+cache,zero,13,27,3840,2160,4,ok,575.095,576.046,574.763,575.158,0.0576906,1024,,
+cudnn,zero,13,27,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,13,27,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,13,27,3840,2160,4,ok,116.107,116.33,115.947,116.127,0.285751,8064,,
+cache,clamp,13,27,3840,2160,4,ok,606.263,606.599,606.141,606.276,0.0547247,1024,,
+cudnn,clamp,13,27,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,13,27,3840,2160,4,ok,174.973,174.987,174.963,174.973,0.189615,,,
+halo,reflect101,13,27,3840,2160,4,ok,114.566,114.722,114.405,114.56,0.289594,8064,,
+cache,reflect101,13,27,3840,2160,4,ok,567.441,567.542,567.327,567.436,0.0584688,1024,,
+cudnn,reflect101,13,27,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,13,27,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,14,29,3840,2160,4,ok,135.494,135.735,135.324,135.49,0.244863,8448,,
+cache,zero,14,29,3840,2160,4,ok,666.369,666.941,665.785,666.412,0.0497887,1024,,
+cudnn,zero,14,29,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,14,29,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,14,29,3840,2160,4,ok,129.132,129.325,128.926,129.135,0.256929,8448,,
+cache,clamp,14,29,3840,2160,4,ok,670.027,670.181,669.769,670.017,0.0495168,1024,,
+cudnn,clamp,14,29,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,14,29,3840,2160,4,ok,201.595,201.61,201.586,201.596,0.164575,,,
+halo,reflect101,14,29,3840,2160,4,ok,128.336,128.527,128.156,128.341,0.258521,8448,,
+cache,reflect101,14,29,3840,2160,4,ok,660.747,660.85,660.667,660.752,0.0502123,1024,,
+cudnn,reflect101,14,29,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,14,29,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
+halo,zero,15,31,3840,2160,4,ok,151.46,151.643,151.314,151.47,0.219052,8832,,
+cache,zero,15,31,3840,2160,4,ok,764.874,768.49,764.461,764.979,0.0433766,1024,,
+cudnn,zero,15,31,3840,2160,4,error,,,,,,,,CUDNN error at: /home/osas/CUDA_projects/Tiled-Convolution-Library/benchmarks/baselines/cudnn_baseline.cuh:70 in 'cudnnFindConvolutionForwardAlgorithm(handle_; in_desc_; filter_desc_; conv_desc_; out_desc_; CUDNN_CONVOLUTION_FWD_ALGO_COUNT; &returned; perf)': CUDNN_STATUS_INTERNAL_ERROR_DEVICE_ALLOCATION_FAILED
+npp,zero,15,31,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode zero)
+halo,clamp,15,31,3840,2160,4,ok,146.088,146.31,145.923,146.1,0.227107,8832,,
+cache,clamp,15,31,3840,2160,4,ok,783.15,783.424,782.725,783.136,0.0423643,1024,,
+cudnn,clamp,15,31,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode clamp)
+npp,clamp,15,31,3840,2160,4,ok,230.05,230.068,230.029,230.051,0.144219,,,
+halo,reflect101,15,31,3840,2160,4,ok,145.48,145.652,145.288,145.472,0.228056,8832,,
+cache,reflect101,15,31,3840,2160,4,ok,1221.89,1222.46,1221.52,1221.95,0.0271526,1024,,
+cudnn,reflect101,15,31,3840,2160,4,unsupported,,,,,,,,cuDNN pads with zeroes only (border mode reflect101)
+npp,reflect101,15,31,3840,2160,4,unsupported,,,,,,,,NPP FilterBorder allows replicate only (border mode reflect101)
