@@ -8,23 +8,25 @@ filter_demo.cu: loads real images or videos and runs a bank of ISR filters throu
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
-#include <cstdlib>
-#include <cuda_runtime.h>
+#include "t_convl/convl2d.cuh"          // also brings in config.hpp, boundary.hpp, filter_bank.cuh
+#include "t_convl/device_buffer.hpp"    // Stream, PitchedImage, Event
+
 #include <algorithm>
-#include <exception>
-#include <stdexcept>
+#include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <exception>
+#include <random>
+#include <stdexcept>
 #include <string>
 #include <vector>
-#include <random>
-#include <cmath>
 
-#include "t_convl/config.hpp"
-#include "t_convl/convl2d.cuh"
-#include "t_convl/boundary.hpp"
+#include <sys/stat.h>                   
+#include <cuda_runtime.h>
 
 
+using namespace tiled_convolution;
 namespace
 {
     //direct for outputs already in pixel units(blur, sharpen) just clamp 0-255
@@ -120,7 +122,7 @@ namespace
         }
         if(c_x - radius < 0 || c_y - radius < 0 || c_x + radius >= width || c_y + radius >= height)
         {
-            throw std::invalid_argument("matched_filter: template path does not fit inside image dimensions");
+            throw std::invalid_argument("matched_filter: template patch does not fit inside image dimensions");
         }
         const int filter_w = 2 * radius + 1;
         std::vector<float> t(static_cast<std::size_t>(filter_w) * static_cast<std::size_t>(filter_w));
@@ -130,7 +132,7 @@ namespace
         {
             for(int dx = -radius; dx <= radius; ++dx)
             {
-                mean += img[static_cast<std::size_t>(c_y + dy) * width + (c_x + dx)] - mean;
+                mean += img[static_cast<std::size_t>(c_y + dy) * width + (c_x + dx)];
             }
         }
         mean /= static_cast<double>(t.size());
@@ -443,7 +445,7 @@ namespace
             in.upload(img, s);
 
             std::vector<DemoFilter> filters = standard_bank();
-            if (a.has_template)
+            if(a.has_template)
                 filters.push_back(matched_filter(img, w, h, a.tx, a.ty, a.tr));
 
             std::printf("\n%s  (%dx%d, border %s)\n", path.c_str(), w, h, border_name(a.border));

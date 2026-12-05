@@ -83,6 +83,17 @@ foreach(t test_filter_bank test_correctness test_convl2d)
     set_tests_properties(${t} PROPERTIES SKIP_RETURN_CODE 77)
 endforeach()
 
+# Real-footage demo: needs only CUDA and the two stb headers in third_party/.
+# No t_convl_warnings: the third-party stb headers are not warning-clean.
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb_image.h AND
+   EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/stb_image_write.h)
+    add_executable(filter_demo examples/filter_demo.cu)
+    target_include_directories(filter_demo PRIVATE third_party)
+    target_link_libraries(filter_demo PRIVATE tiled_convolution CUDA::cudart)
+else()
+    message(STATUS "tiled_convolution: filter_demo not built (put stb_image.h and stb_image_write.h in third_party/)")
+endif()
+
 # Baselines and the benchmark: need cuDNN and NPP. cuDNN is a separate install, without it these two targets are left out with a message
 # suffixes cover for desktop(x86_64) and orin(aarch64)
 find_path(CUDNN_INCLUDE_DIR cudnn.h
