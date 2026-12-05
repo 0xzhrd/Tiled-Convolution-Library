@@ -3,6 +3,7 @@ filter_demo.cu: loads real images or videos and runs a bank of ISR filters throu
 
 */
 
+#define STBI_NO_SIMD
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
