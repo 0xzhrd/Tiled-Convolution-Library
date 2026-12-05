@@ -7,3 +7,5 @@ __pycache__/
 *.ncu-rep
 *.nsys-rep
 /bench.csv
+/footage
+
